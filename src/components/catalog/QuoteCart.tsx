@@ -57,7 +57,7 @@ export function useQuoteCart() {
 }
 export function CartLink({ locale }: { locale: Locale }) {
   const { items } = useQuoteCart();
-  return <Link href={`/${locale}/quote-cart`} className="focus-ring flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-white/20 px-3 text-white"><ShoppingBag size={19} aria-hidden="true" /><span className="sr-only">{locale === 'ar' ? 'سلة عرض السعر' : 'Quote cart'} </span><span>{items.length}</span></Link>;
+  return <Link href={`/${locale}/quote-cart`} className="focus-ring flex min-h-11 shrink-0 items-center gap-2 rounded-lg border border-outline bg-surface px-3 text-content transition-colors hover:border-brand/50 hover:bg-surface-brand"><ShoppingBag size={19} aria-hidden="true" /><span className="sr-only">{locale === 'ar' ? 'سلة عرض السعر' : 'Quote cart'} </span><span>{items.length}</span></Link>;
 }
 export function AddToQuote({ product, locale,variant:selection }: { product: Product; locale: Locale;variant?:ProductVariant|null }) {
   const cart=useQuoteCart();

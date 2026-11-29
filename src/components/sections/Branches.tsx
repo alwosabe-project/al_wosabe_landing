@@ -37,7 +37,7 @@ export function Branches({ locale, heading }: { locale: Locale; heading: ReactNo
   }, [selectedBranch]);
 
   return (
-    <section id="branches" className="bg-sand-50 py-20 sm:py-28">
+    <section id="branches" className="bg-page py-20 sm:py-28">
       <Container>
         {heading}
         <div className="mt-14 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-2 xl:grid-cols-3">
@@ -45,22 +45,22 @@ export function Branches({ locale, heading }: { locale: Locale; heading: ReactNo
             <Reveal key={branch.city.en} delay={index * 0.04}>
               <button
                 onClick={() => setSelectedBranch(branch)}
-                className="card-rise focus-ring group flex w-full items-center justify-between rounded-2xl border border-steel-200 bg-paper p-4 text-start shadow-[var(--shadow-elev-1)] hover:border-brand/40 md:p-6"
+                className="card-rise focus-ring group flex w-full items-center justify-between rounded-2xl border border-outline bg-surface p-4 text-start shadow-[var(--shadow-elev-1)] hover:border-brand/40 md:p-6"
               >
                 <div className="flex items-center gap-3 overflow-hidden md:gap-4">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[image:var(--grad-dark)] text-brand-bright shadow-[var(--shadow-elev-1)] transition-all duration-300 group-hover:bg-[image:var(--grad-brand)] group-hover:text-ink-950 md:h-12 md:w-12">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-surface-brand text-brand-text shadow-[var(--shadow-elev-1)] transition-all duration-300 group-hover:bg-[image:var(--grad-brand)] group-hover:text-ink-950 md:h-12 md:w-12">
                     <MapPin className="h-5 w-5" aria-hidden="true" />
                   </span>
                   <div className="overflow-hidden">
-                    <h3 className="truncate text-base font-bold text-ink-900 transition-colors group-hover:text-brand-deep md:text-lg">
+                    <h3 className="truncate text-base font-bold text-content transition-colors group-hover:text-brand-text md:text-lg">
                       {branch.city[locale]}
                     </h3>
-                    <span className="mt-0.5 block truncate text-[11px] text-graphite-500">
+                    <span className="mt-0.5 block truncate text-[11px] text-content-muted">
                       {locale === "ar" ? "اضغط للتواصل" : "Click to connect"}
                     </span>
                   </div>
                 </div>
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-steel-100 text-brand-deep transition-all duration-300 group-hover:bg-brand group-hover:text-ink-950">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-steel-100 text-brand-text transition-all duration-300 group-hover:bg-brand group-hover:text-ink-950">
                   <Phone className="h-4 w-4" />
                 </span>
               </button>
@@ -74,7 +74,7 @@ export function Branches({ locale, heading }: { locale: Locale; heading: ReactNo
             <div
 
               onClick={() => setSelectedBranch(null)}
-              className="absolute inset-0 bg-ink-950/70 backdrop-blur-md"
+              className="absolute inset-0 bg-ink-950/30 backdrop-blur-md"
             />
             <div
               ref={dialogRef}
@@ -82,12 +82,12 @@ export function Branches({ locale, heading }: { locale: Locale; heading: ReactNo
               aria-modal="true"
               aria-labelledby="branch-dialog-title"
 
-              className="branch-dialog relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-white/10 bg-ink-900 p-6 text-white shadow-[var(--shadow-elev-3)]"
+              className="branch-dialog relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-outline bg-surface p-6 text-content shadow-[var(--shadow-elev-3)]"
             >
               <div className="absolute inset-x-0 top-0 h-1 bg-[image:var(--grad-brand)]" />
               <button
                 onClick={() => setSelectedBranch(null)}
-                className="focus-ring absolute top-4 end-4 flex h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/5 text-steel-300 transition-all hover:bg-white/10 hover:text-white"
+                className="focus-ring absolute top-4 end-4 flex h-9 w-9 items-center justify-center rounded-full border border-outline bg-surface-alt text-content-muted transition-all hover:bg-surface-brand hover:text-brand-text"
                 aria-label={locale === "ar" ? "إغلاق" : "Close"}
               >
                 <X size={18} />
@@ -99,7 +99,7 @@ export function Branches({ locale, heading }: { locale: Locale; heading: ReactNo
                 </span>
                 <div>
                   <h3 id="branch-dialog-title" className="font-display text-xl font-extrabold">{selectedBranch.city[locale]}</h3>
-                  <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-brand-bright">
+                  <p className="mt-0.5 text-xs font-semibold uppercase tracking-wider text-brand-text">
                     {locale === "ar" ? "أرقام التواصل والفرع" : "Branch Contact Numbers"}
                   </p>
                 </div>
@@ -110,18 +110,18 @@ export function Branches({ locale, heading }: { locale: Locale; heading: ReactNo
                   <a
                     key={phone}
                     href={phoneHref(phone)}
-                    className="group flex items-center justify-between gap-4 rounded-xl border border-white/8 bg-white/5 px-4 py-3.5 text-sm font-bold text-white transition-all duration-300 hover:border-brand/50 hover:bg-brand/10 hover:text-brand-bright"
+                    className="group flex items-center justify-between gap-4 rounded-xl border border-outline bg-surface-alt px-4 py-3.5 text-sm font-bold text-content transition-all duration-300 hover:border-brand/50 hover:bg-brand/10 hover:text-brand-text"
                   >
                     <span dir="ltr">{phone}</span>
-                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-steel-300 transition-colors duration-300 group-hover:bg-brand group-hover:text-ink-950">
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface text-content-muted transition-colors duration-300 group-hover:bg-brand group-hover:text-ink-950">
                       <Phone size={14} />
                     </span>
                   </a>
                 ))}
               </div>
 
-              <div className="mt-6 border-t border-white/8 pt-4 text-center">
-                <p className="text-xs text-steel-400">
+              <div className="mt-6 border-t border-outline pt-4 text-center">
+                <p className="text-xs text-content-muted">
                   {locale === "ar" ? "جميع الأرقام قابلة للضغط للاتصال المباشر" : "All numbers are clickable for direct calls"}
                 </p>
               </div>

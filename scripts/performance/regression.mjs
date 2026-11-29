@@ -20,7 +20,7 @@ for(const locale of ['ar','en']){
    const req=route.request();const headers={'access-control-allow-origin':'*','access-control-allow-headers':'content-type','access-control-allow-methods':'POST, OPTIONS'};
    if(req.method()==='OPTIONS')return route.fulfill({status:204,headers});
    const body=req.postDataJSON();
-   if(req.url().includes('/cart-products'))return route.fulfill({json:{data:body.productIds.map(id=>({productId:id,available:true,name:'QA product',image:''}))},headers});
+   if(req.url().includes('/cart-products'))return route.fulfill({json:{data:body.items.map(item=>({productId:item.productId,requestedVariantId:item.variantId,variantId:item.variantId,available:true,name:'QA product',image:'',sku:'QA-TIRE-001',options:{color:'black'},unit:'piece'}))},headers});
    posts.push(body);return route.fulfill({json:{data:{id:'qa-local-only',reference:'QA-LOCAL-001',eventId:'b91879b0-4eb9-42c0-9834-ff3c96b3e754'}},headers});
   });
   try{
@@ -38,10 +38,10 @@ for(const locale of ['ar','en']){
    await p.locator('#branches button').first().click();assert(await p.getByRole('dialog').isVisible());await p.keyboard.press('Escape');assert.equal(await p.getByRole('dialog').count(),0);
    await p.screenshot({path:`${dir}/ui-${locale}.png`,fullPage:true});
    await p.goto(`${base}/${locale}/products`,{waitUntil:'networkidle'});
-   const add=p.getByRole('button',{name:locale==='ar'?'أضف لطلب عرض سعر':'Add to quote',exact:true}).first();assert(await add.count()>0,'Catalog has products');await add.click();await p.goto(`${base}/${locale}/quote-cart`,{waitUntil:'networkidle'});
-   const quantity=p.locator('input[type="number"]').first();await quantity.fill('3');await quantity.blur();assert.equal(JSON.parse(await p.evaluate(()=>localStorage.getItem('aw-quote-cart-v1')))[0].quantity,3);
+   const add=p.getByRole('button',{name:new RegExp(locale==='ar'?'أضف لطلب عرض سعر':'Add to quote')}).first();assert(await add.count()>0,'Catalog has products');await add.click();await p.goto(`${base}/${locale}/quote-cart`,{waitUntil:'networkidle'});
+   const quantity=p.locator('input[type="number"]').first();await quantity.fill('3');await quantity.blur();assert.equal(JSON.parse(await p.evaluate(()=>localStorage.getItem('aw-quote-cart-v2')))[0].quantity,3);
    await p.getByLabel(locale==='ar'?'الاسم *':'Name *',{exact:true}).fill('Performance QA');await p.getByLabel(locale==='ar'?'رقم الهاتف *':'Phone *',{exact:true}).fill('+967700000000');await p.locator('form select').selectOption({index:1});
-   await p.getByRole('button',{name:locale==='ar'?'إرسال طلب عرض السعر':'Send quote request',exact:true}).click();await p.getByText('QA-LOCAL-001',{exact:true}).waitFor();assert.equal(posts.length,1);assert.equal(posts[0].items[0].quantity,3);assert.equal(JSON.parse(await p.evaluate(()=>localStorage.getItem('aw-quote-cart-v1'))).length,0);
+   await p.getByRole('button',{name:locale==='ar'?'إرسال طلب عرض السعر':'Send quote request',exact:true}).click();await p.getByText('QA-LOCAL-001',{exact:true}).waitFor();assert.equal(posts.length,1);assert.equal(posts[0].items[0].quantity,3);assert.equal(JSON.parse(await p.evaluate(()=>localStorage.getItem('aw-quote-cart-v2'))).length,0);
    await p.getByRole('button',{name:locale==='ar'?'إعدادات الخصوصية':'Privacy settings',exact:true}).click();await p.getByRole('button',{name:locale==='ar'?'قبول الكل':'Accept all',exact:true}).click();await p.waitForTimeout(500);const consent=JSON.parse(await p.evaluate(()=>localStorage.getItem('aw-consent-v1')));assert(consent.analytics&&consent.ads);
    assert.deepEqual(errors,[]);assert.deepEqual(failed,[]);
    return {a11yViolations:a11y.violations.length,mockedQuoteSubmissions:posts.length,sdkAfterConsent:sdk.length,errors,failed};

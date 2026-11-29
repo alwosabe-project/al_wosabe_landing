@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 /* ════════════════════════════════════════════════════════════════
-   Al Wosabe — Premium Industrial Editorial Design System
+   Al Wosabe — Modern Light Industrial Design System
    Identity extracted from the logo: warm orange + brushed steel/graphite.
    Tokens are exposed to Tailwind v4 via @theme (bg-brand, text-ink-900…).
    ════════════════════════════════════════════════════════════════ */
@@ -30,31 +30,34 @@
   --color-sand-100: #f3f1ec;
   --color-paper: #ffffff;
 
-  /* ─── On dark utility variables ─── */
-  --color-on-dark: #eeeff1;
-  --color-on-dark-muted: #9a9da2;
+  /* Semantic public-site palette; ink stays dark for orange controls. */
+  --color-page: #faf9f6;
+  --color-surface: #ffffff;
+  --color-surface-alt: #f3f4f6;
+  --color-surface-brand: #fff4e5;
+  --color-content: #1f2023;
+  --color-content-muted: #4a4d52;
+  --color-outline: #dee0e3;
+  --color-brand-text: #a85704;
 
   /* ─── Elevation: neutral, warm-tinted — replaces the orange neon glow ─── */
   --shadow-elev-1: 0 1px 2px rgba(23, 24, 27, 0.06), 0 4px 12px rgba(23, 24, 27, 0.05);
   --shadow-elev-2: 0 8px 24px rgba(23, 24, 27, 0.08), 0 2px 6px rgba(23, 24, 27, 0.06);
-  --shadow-elev-3: 0 24px 60px rgba(23, 24, 27, 0.14), 0 8px 20px rgba(23, 24, 27, 0.08);
+  --shadow-elev-3: 0 18px 42px rgba(23, 24, 27, 0.09), 0 6px 16px rgba(23, 24, 27, 0.05);
 }
 
 /* ─── Semantic + gradient tokens (not Tailwind utilities, used via var()) ─── */
 :root {
-  --bg: var(--color-sand-50);
-  --surface: var(--color-paper);
-  --bg-dark: var(--color-ink-950);
-  --surface-dark: var(--color-ink-900);
-  --border: var(--color-steel-200);
-  --border-dark: rgba(255, 255, 255, 0.09);
-  --text: var(--color-ink-900);
-  --text-muted: var(--color-graphite-500);
-  --on-dark: var(--color-steel-100);
-  --on-dark-muted: var(--color-steel-400);
+  color-scheme: light;
+  --bg: var(--color-page);
+  --surface: var(--color-surface);
+  --border: var(--color-outline);
+  --text: var(--color-content);
+  --text-muted: var(--color-content-muted);
   --accent: var(--color-brand);
-  --ring: var(--color-brand);
+  --ring: var(--color-brand-text);
 
+  --grad-hero: linear-gradient(155deg, #ffffff 15%, #f3f4f6 100%);
   --grad-brand: linear-gradient(135deg, #f8a21e, #ed8b00);
   --grad-brand-deep: linear-gradient(135deg, #ed8b00, #c26a06);
   --grad-chrome: linear-gradient(
@@ -65,7 +68,6 @@
     #c2c5c9 74%,
     #9a9da2 100%
   );
-  --grad-dark: linear-gradient(160deg, #1f2023, #17181b 60%);
 }
 
 * {
@@ -122,13 +124,13 @@ h3,
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-ink-950);
+  background: var(--color-surface-alt);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #6b6e73, #34373c);
+  background: var(--color-steel-400);
   border-radius: 6px;
-  border: 2px solid var(--color-ink-950);
+  border: 2px solid var(--color-surface-alt);
 }
 
 ::-webkit-scrollbar-thumb:hover {
@@ -167,20 +169,20 @@ h3,
    Surfaces & textures — restrained, one quiet layer at a time
    ════════════════════════════════════════════════════════════════ */
 
-/* Faint engineering grid for dark sections (very low contrast) */
+/* Faint graphite engineering grid on light surfaces. */
 .blueprint-grid {
   background-image:
-    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(rgba(74, 77, 82, 0.05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(74, 77, 82, 0.05) 1px, transparent 1px);
   background-size: 56px 56px;
   mask-image: radial-gradient(ellipse 80% 70% at 50% 30%, #000 35%, transparent 100%);
 }
 
 /* Soft brand ambience for hero — single quiet radial */
-.ambient-dark {
+.ambient-light {
   background:
-    radial-gradient(ellipse 60% 50% at 78% 18%, rgba(248, 162, 30, 0.10), transparent 60%),
-    radial-gradient(ellipse 70% 60% at 12% 90%, rgba(107, 110, 115, 0.18), transparent 65%);
+    radial-gradient(ellipse 60% 50% at 78% 18%, rgba(248, 162, 30, 0.06), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 12% 90%, rgba(154, 157, 162, 0.08), transparent 65%);
 }
 
 /* Brushed-steel surface — the metallic identity nod */
@@ -207,19 +209,7 @@ h3,
   );
 }
 
-.hairline-dark {
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.12), transparent);
-}
-
-/* ─── Glass (refined, neutral — used sparingly on dark) ─── */
-.glass-dark {
-  background: rgba(31, 32, 35, 0.72);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
+/* Translucent light card. */
 .glass-card {
   background: rgba(255, 255, 255, 0.78);
   backdrop-filter: blur(12px);
@@ -232,13 +222,13 @@ h3,
   position: relative;
   border-radius: 18px;
   padding: 1px;
-  background: linear-gradient(150deg, rgba(255, 255, 255, 0.35), rgba(154, 157, 162, 0.25) 45%, rgba(52, 55, 60, 0.4));
+  background: linear-gradient(150deg, #ffffff, #dee0e3 45%, #c2c5c9);
   box-shadow: var(--shadow-elev-3);
 }
 
 /* ─── Text gradient — brand, static (no infinite animation) ─── */
 .text-gradient {
-  background: linear-gradient(135deg, #f8a21e, #ed8b00);
+  background: linear-gradient(135deg, var(--color-brand-text), var(--color-brand-ember));
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -332,7 +322,7 @@ h3,
 }
 
 .focus-ring:focus-visible {
-  outline-color: var(--color-brand);
+  outline-color: var(--ring);
 }
 
 /* ─── Map pulse (SVG, mild) ─── */
@@ -344,7 +334,7 @@ h3,
 .product-ring {
   border-radius: 50%;
   background: var(--grad-chrome);
-  opacity: 0.55;
+  opacity: 0.38;
   -webkit-mask: radial-gradient(circle, transparent calc(50% - 4px), #000 calc(50% - 3px));
   mask: radial-gradient(circle, transparent calc(50% - 4px), #000 calc(50% - 3px));
 }
@@ -352,7 +342,7 @@ h3,
 .product-ticks {
   border-radius: 50%;
   background: repeating-conic-gradient(
-    rgba(194, 197, 201, 0.32) 0deg 0.5deg,
+    rgba(107, 110, 115, 0.24) 0deg 0.5deg,
     transparent 0.5deg 12deg
   );
   -webkit-mask: radial-gradient(
@@ -383,18 +373,20 @@ h3,
   }
 }
 
-/* ─── Header Navigation Links Styles ─── */
-header nav a {
-  color: var(--color-steel-200) !important;
+/* Light industrial divider retains the hero's decorative footprint. */
+.industrial-divider {
+  background: linear-gradient(180deg, transparent, var(--color-page) 85%);
+  clip-path: polygon(0 35%, 32% 55%, 58% 20%, 82% 48%, 100% 30%, 100% 100%, 0 100%);
+}
+.industrial-divider::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: var(--color-outline);
 }
 
-header nav a.active {
-  color: var(--color-brand-bright) !important;
-}
-
-header nav a:hover {
-  color: #ffffff !important;
-}
+/* Component classes own normal, active and hover navigation colors. */
 
 /* Scroll decoration is desktop-only and never changes content opacity. */
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
@@ -461,11 +453,11 @@ header nav a:hover {
 .prose-content ul ul { list-style-type: circle; }
 .prose-content li { display: list-item; margin-block: .3em; }
 .prose-content li > p { margin-block: .25em; }
-.prose-content a { color: var(--color-brand-deep); text-decoration: underline; text-underline-offset: .2em; }
-.prose-content blockquote { border-inline-start: 4px solid var(--color-brand-deep); padding-inline-start: 1em; margin-block: 1.25em; font-style: italic; }
-.prose-content hr { border: 0; border-block-start: 1px solid #c2c5c9; margin-block: 1.75em; }
+.prose-content a { color: var(--color-brand-text); text-decoration: underline; text-underline-offset: .2em; }
+.prose-content blockquote { border-inline-start: 4px solid var(--color-brand-text); padding-inline-start: 1em; margin-block: 1.25em; font-style: italic; }
+.prose-content hr { border: 0; border-block-start: 1px solid var(--color-outline); margin-block: 1.75em; }
 .prose-content img { display: block; max-width: 100%; height: auto; margin-block: 1em; border-radius: .5em; }
-.prose-content pre { overflow-x: auto; background: #f3f4f6; color: #1f2023; padding: 1em; border-radius: .5em; }
+.prose-content pre { overflow-x: auto; background: var(--color-surface-alt); color: var(--color-content); padding: 1em; border-radius: .5em; }
 .prose-content code { font-family: monospace; }
 .prose-content table { display: block; overflow-x: auto; min-width: 0; max-width: 100%; border-collapse: collapse; }
-.prose-content th, .prose-content td { border: 1px solid #c2c5c9; padding: .5em; text-align: start; }
+.prose-content th, .prose-content td { border: 1px solid var(--color-outline); padding: .5em; text-align: start; }

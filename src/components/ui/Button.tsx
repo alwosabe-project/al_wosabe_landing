@@ -15,10 +15,10 @@ export function Button({ href, variant = "primary", children, className, ...prop
     variant === "primary" &&
       "bg-[image:var(--grad-brand)] text-ink-950 shadow-[var(--shadow-elev-2)] hover:shadow-[var(--shadow-elev-3)] hover:brightness-[1.04]",
     variant === "secondary" &&
-      "border border-white/15 bg-white/[0.04] text-on-dark backdrop-blur hover:border-brand/50 hover:bg-white/[0.07] hover:text-white",
+      "border border-outline bg-surface text-content shadow-[var(--shadow-elev-1)] hover:border-brand/50 hover:bg-surface-brand hover:text-brand-text",
     variant === "steel" &&
-      "border border-steel-200 bg-paper text-ink-900 shadow-[var(--shadow-elev-1)] hover:border-steel-300 hover:shadow-[var(--shadow-elev-2)]",
-    variant === "ghost" && "text-ink-900 hover:bg-ink-950/5",
+      "border border-outline bg-surface text-content shadow-[var(--shadow-elev-1)] hover:border-steel-300 hover:shadow-[var(--shadow-elev-2)]",
+    variant === "ghost" && "text-content hover:bg-ink-950/5",
     className,
   );
 

@@ -15,12 +15,12 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[50vh] px-4 text-center">
+    <div className="flex flex-col items-center justify-center min-h-[50vh] bg-page px-4 text-content text-center">
       <meta name="robots" content="noindex,nofollow" />
-      <h2 className="text-2xl font-bold mb-4 text-red-600">عذراً، حدث خطأ في النظام!</h2>
-      <p className="text-gray-600 mb-6">يبدو أن هناك مشكلة في الاتصال بالخادم أو جلب البيانات. يرجى المحاولة مرة أخرى لاحقاً.</p>
+      <h2 className="text-2xl font-bold mb-4 text-content">عذراً، حدث خطأ في النظام!</h2>
+      <p className="text-content-muted mb-6">يبدو أن هناك مشكلة في الاتصال بالخادم أو جلب البيانات. يرجى المحاولة مرة أخرى لاحقاً.</p>
       <button
-        className="px-6 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 transition"
+        className="focus-ring rounded-lg bg-brand px-6 py-3 font-bold text-ink-950 transition hover:bg-brand-bright"
         onClick={() => reset()}
       >
         إعادة المحاولة

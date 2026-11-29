@@ -22,19 +22,19 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <>
       <Header locale={locale} />
-      <main className="bg-paper pt-32 pb-24">
+      <main className="bg-surface pt-32 pb-24">
         <article className="mx-auto max-w-4xl px-5">
           <div className="mb-8 rounded-lg bg-orange-100 p-4 text-center text-orange-800 font-bold">
             {locale === 'ar' ? 'وضع المعاينة - هذه المقالة غير منشورة بعد' : 'Preview Mode - This post is not published yet'}
           </div>
-          <nav className="mb-7 text-sm text-graphite-500">
+          <nav className="mb-7 text-sm text-content-muted">
             <Link href={`/${locale}`}>{locale === 'ar' ? 'الرئيسية' : 'Home'}</Link> / <Link href={`/${locale}/blog`}>{locale === 'ar' ? 'المدونة' : 'Blog'}</Link>
           </nav>
-          <p className="text-sm text-graphite-500">
+          <p className="text-sm text-content-muted">
             {post.publishedAt || post.createdAt ? new Date(post.publishedAt || post.createdAt!).toLocaleDateString(locale === 'ar' ? 'ar-YE' : 'en-US') : (locale === 'ar' ? 'مسودة غير مؤرخة' : 'Undated draft')} · {post.author?.name} · {post.readingTimeMinutes} {locale === 'ar' ? 'دقائق قراءة' : 'min read'}
           </p>
           <h1 className="font-display mt-5 text-4xl font-extrabold leading-tight lg:text-6xl">{post.title}</h1>
-          <p className="mt-6 text-xl leading-9 text-graphite-600">{post.excerpt}</p>
+          <p className="mt-6 text-xl leading-9 text-content-muted">{post.excerpt}</p>
           {post.coverImage && (
             <div className="relative mt-10 aspect-[16/9] overflow-hidden rounded-3xl">
               <Image src={post.coverImage.url} alt={post.title} fill priority sizes="(max-width: 896px) 100vw, 856px" className="object-cover" />

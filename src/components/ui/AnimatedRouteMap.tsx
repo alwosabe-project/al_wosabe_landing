@@ -58,14 +58,14 @@ export function AnimatedRouteMap({
   const activeBranch = branches.find((b) => b.city.en === hoveredCity);
 
   return (
-    <div ref={ref} className="relative overflow-hidden rounded-2xl border border-white/10 bg-ink-900/90 p-4 shadow-[var(--shadow-elev-3)] backdrop-blur-md">
+    <div ref={ref} className="relative overflow-hidden rounded-2xl border border-outline bg-surface p-4 shadow-[var(--shadow-elev-3)] backdrop-blur-md">
       {/* Top accent indicator */}
       <div className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-r from-transparent via-brand to-transparent" />
 
       {/* Map Content & SVG Grid */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-ink-950/60">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-surface-alt">
         {/* Base Map Graphic */}
-        <div className="absolute inset-0 z-0 opacity-40 pointer-events-none">
+        <div className="absolute inset-0 z-0 opacity-90 pointer-events-none">
           <Image
             src="/images/graphics/yemen-map-clean.svg"
             alt=""
@@ -126,7 +126,8 @@ export function AnimatedRouteMap({
             const tipX = flip ? branch.x - 3.5 - tipW : branch.x + 3.5;
             const txtX = flip ? branch.x - 5.5 : branch.x + 5.5;
             const labelX = flip ? branch.x - 3.5 : branch.x + 3.5;
-            const anchor = flip ? "end" : "start";
+            // SVG start/end follow text direction; keep Arabic labels on-canvas.
+            const anchor = flip === isAr ? "start" : "end";
             return (
               <g
                 key={branch.city.en}
@@ -191,7 +192,7 @@ export function AnimatedRouteMap({
                         width={tipW}
                         height="12"
                         rx="2"
-                        fill="rgba(23, 24, 27, 0.96)"
+                        fill="var(--color-surface)"
                         stroke="rgba(237, 139, 0, 0.45)"
                         strokeWidth="0.5"
                       />
@@ -199,7 +200,7 @@ export function AnimatedRouteMap({
                         x={txtX}
                         y={branch.y - 5}
                         textAnchor={anchor}
-                        fill="#FFFFFF"
+                        fill="var(--color-content)"
                         fontSize="3.8"
                         fontWeight="900"
                       >
@@ -209,7 +210,7 @@ export function AnimatedRouteMap({
                         x={txtX}
                         y={branch.y - 1}
                         textAnchor={anchor}
-                        fill="#c2c5c9"
+                        fill="var(--color-content-muted)"
                         fontSize="3.0"
                         fontWeight="700"
                       >
@@ -224,7 +225,7 @@ export function AnimatedRouteMap({
                     x={labelX}
                     y={branch.y - 1.5}
                     textAnchor={anchor}
-                    fill="#c2c5c9"
+                    fill="var(--color-content-muted)"
                     fontSize="3"
                     fontWeight="700"
                     className="pointer-events-none"
@@ -241,11 +242,11 @@ export function AnimatedRouteMap({
       {/* Mobile Drawer (Visible below the map when a city is selected/tapped) */}
       <div className="mt-4 md:hidden">
         {activeBranch ? (
-          <div className="relative rounded-xl border border-white/10 bg-ink-950/55 p-4 backdrop-blur-md">
+          <div className="relative rounded-xl border border-outline bg-surface p-4 backdrop-blur-md">
             <button
               type="button"
               onClick={() => setHoveredCity(null)}
-              className="absolute top-3 end-3 text-steel-400 hover:text-white"
+              className="absolute top-3 end-3 text-content-muted hover:text-brand-text"
               aria-label={labels.close}
             >
               <X size={16} />
@@ -255,10 +256,10 @@ export function AnimatedRouteMap({
                 <MapPin size={16} />
               </span>
               <div>
-                <h3 className="font-display text-sm font-bold text-white">
+                <h3 className="font-display text-sm font-bold text-content">
                   {activeBranch.city[locale]}
                 </h3>
-                <p className="text-xs text-steel-400">
+                <p className="text-xs text-content-muted">
                   {activeBranch.phones.length} {activeBranch.phones.length > 1 ? labels.phoneCountPlural : labels.phoneCountSingular}
                 </p>
               </div>
@@ -269,10 +270,10 @@ export function AnimatedRouteMap({
                 <a
                   key={phone}
                   href={phoneHref(phone)}
-                  className="flex items-center justify-between rounded-lg border border-white/8 bg-white/5 px-3 py-2 text-xs font-bold text-steel-100 hover:border-brand/40 hover:bg-brand/10"
+                  className="flex items-center justify-between rounded-lg border border-outline bg-surface-alt px-3 py-2 text-xs font-bold text-content hover:border-brand/40 hover:bg-brand/10"
                 >
                   <span dir="ltr">{phone}</span>
-                  <span className="flex items-center gap-1 text-[10px] text-brand-bright">
+                  <span className="flex items-center gap-1 text-[10px] text-brand-text">
                     {labels.callNow}
                     <Phone size={12} />
                   </span>
@@ -281,7 +282,7 @@ export function AnimatedRouteMap({
             </div>
           </div>
         ) : (
-          <p className="py-2 text-center text-xs italic text-steel-400">
+          <p className="py-2 text-center text-xs italic text-content-muted">
             {labels.tapToSelect}
           </p>
         )}

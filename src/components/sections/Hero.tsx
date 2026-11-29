@@ -35,23 +35,23 @@ export function Hero({ locale, years, categories, featured, hero, branchCount }:
   return (
     <section
       id="home"
-      className="relative flex min-h-[760px] items-center overflow-hidden bg-ink-950 pt-28 text-on-dark md:min-h-screen"
+      className="relative flex min-h-[760px] items-center overflow-hidden bg-[image:var(--grad-hero)] pt-28 text-content md:min-h-screen"
     >
       {/* Single quiet ambient layer + faint engineering grid */}
-      <div className="ambient-dark pointer-events-none absolute inset-0 z-0" />
+      <div className="ambient-light pointer-events-none absolute inset-0 z-0" />
       <div className="blueprint-grid pointer-events-none absolute inset-0 z-0 opacity-70" />
 
       <Container className="relative z-10 grid min-h-[calc(100vh-7rem)] items-center gap-12 py-16 lg:grid-cols-[1.02fr_0.98fr] lg:gap-10">
         {/* Copy column */}
         <div className="flex w-full min-w-0 flex-col items-center text-center lg:items-start lg:text-start">
           <div>
-            <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-white/10 bg-white/[0.04] py-1.5 ps-2.5 pe-4 text-xs font-bold uppercase tracking-[0.18em] text-steel-300 backdrop-blur">
+            <span className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-outline bg-surface/90 py-1.5 ps-2.5 pe-4 text-xs font-bold uppercase tracking-[0.18em] text-content-muted backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-brand" />
               {hero.eyebrow}
             </span>
           </div>
 
-          <h1 className="font-display w-full text-center text-[2.6rem] font-extrabold leading-[1.06] tracking-tight text-white sm:text-6xl lg:text-start lg:text-[4.25rem] xl:text-[4.75rem]">
+          <h1 className="font-display w-full text-center text-[2.6rem] font-extrabold leading-[1.06] tracking-tight text-content sm:text-6xl lg:text-start lg:text-[4.25rem] xl:text-[4.75rem]">
             {isAr ? "الوصابي" : "Al-Wosabe"}{" "}
             <span className="text-gradient">
               {isAr ? "للتجارة" : "for Trading"}
@@ -60,9 +60,9 @@ export function Hero({ locale, years, categories, featured, hero, branchCount }:
 
           {/* Kinetic line synced to the product showcase */}
           <div className="w-full">
-            <p className="mt-6 flex w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-lg font-bold text-steel-300 sm:text-xl lg:justify-start">
+            <p className="mt-6 flex w-full flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-lg font-bold text-content-muted sm:text-xl lg:justify-start">
               <span>{isAr ? "نوفّر لكل مركبة" : "Everything your vehicle needs"}</span>
-              <span aria-hidden="true" className="text-steel-500">—</span>
+              <span aria-hidden="true" className="text-content-muted">—</span>
               <span className="relative inline-flex min-h-[1.5em] max-w-full items-center">
 
                   <span
@@ -77,7 +77,7 @@ export function Hero({ locale, years, categories, featured, hero, branchCount }:
           </div>
 
           <div className="flex w-full justify-center lg:justify-start">
-            <p className="mt-4 max-w-xl text-base leading-[1.9] text-steel-400">{hero.description}</p>
+            <p className="mt-4 max-w-xl text-base leading-[1.9] text-content-muted">{hero.description}</p>
           </div>
 
           <div className="flex w-full justify-center lg:justify-start">
@@ -97,12 +97,12 @@ export function Hero({ locale, years, categories, featured, hero, branchCount }:
             <div className="mt-12 flex w-full items-stretch justify-center gap-0 lg:justify-start">
               {credentials.map(([value, label], i) => (
                 <div key={label} className="flex items-stretch">
-                  {i > 0 && <span className="mx-4 w-px self-stretch bg-white/10 sm:mx-6" aria-hidden="true" />}
+                  {i > 0 && <span className="mx-4 w-px self-stretch bg-outline sm:mx-6" aria-hidden="true" />}
                   <div className="text-center lg:text-start">
-                    <div className="font-display text-2xl font-extrabold tabular-nums text-white sm:text-3xl">
+                    <div className="font-display text-2xl font-extrabold tabular-nums text-content sm:text-3xl">
                       {value}
                     </div>
-                    <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-steel-400">
+                    <div className="mt-1 text-[11px] font-bold uppercase tracking-wider text-content-muted">
                       {label}
                     </div>
                   </div>
@@ -124,13 +124,7 @@ export function Hero({ locale, years, categories, featured, hero, branchCount }:
         </div>
       </Container>
 
-      <div
-        className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-28 w-full bg-no-repeat"
-        style={{
-          backgroundImage: "url('/images/graphics/industrial_divider.webp')",
-          backgroundSize: "100% 100%",
-        }}
-      />
+      <div aria-hidden="true" className="industrial-divider pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-28 w-full" />
     </section>
   );
 }

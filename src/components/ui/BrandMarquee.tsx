@@ -56,7 +56,7 @@ export function BrandMarquee({
             {duplicatedBrands.map((brand, idx) => (
               <div
                 key={`${brand.name}-${idx}`}
-                className="group flex h-24 w-44 shrink-0 items-center justify-center rounded-xl border border-steel-200 bg-paper p-5 shadow-[var(--shadow-elev-1)] transition-all duration-300 hover:border-steel-300 hover:shadow-[var(--shadow-elev-2)]"
+                className="group flex h-24 w-44 shrink-0 items-center justify-center rounded-xl border border-outline bg-surface p-5 shadow-[var(--shadow-elev-1)] transition-all duration-300 hover:border-steel-300 hover:shadow-[var(--shadow-elev-2)]"
               >
                 <div className="relative h-12 w-full transition-all duration-300">
                   <Image
@@ -64,7 +64,7 @@ export function BrandMarquee({
                     alt={brand.name}
                     fill
                     sizes="180px"
-                    className="object-contain filter grayscale opacity-60 transition-all duration-300 group-hover:grayscale-0 group-hover:opacity-100"
+                    className="object-contain transition-transform duration-300 group-hover:scale-105"
                   />
                 </div>
               </div>
@@ -83,7 +83,7 @@ export function BrandMarquee({
           {brands.map((brand) => (
             <div
               key={brand.name}
-              className="group flex h-20 w-36 shrink-0 items-center justify-center rounded-xl border border-steel-200 bg-paper p-4 shadow-[var(--shadow-elev-1)]"
+              className="group flex h-20 w-36 shrink-0 items-center justify-center rounded-xl border border-outline bg-surface p-4 shadow-[var(--shadow-elev-1)]"
               style={{ scrollSnapAlign: "start" }}
             >
               <div className="relative h-10 w-full">
@@ -92,7 +92,7 @@ export function BrandMarquee({
                   alt={brand.name}
                   fill
                   sizes="120px"
-                  className="object-contain filter grayscale opacity-60 transition-all duration-300 group-hover:grayscale-0 group-hover:opacity-100"
+                  className="object-contain transition-transform duration-300 group-hover:scale-105"
                 />
               </div>
             </div>

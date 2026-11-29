@@ -82,8 +82,8 @@ export function Header({ locale, alternatePaths }: { locale: Locale; alternatePa
       className={cn(
         "fixed inset-x-0 top-0 z-50 transition-all duration-500",
         scrolled
-          ? "border-b border-white/[0.07] bg-ink-950/95 shadow-[0_4px_30px_rgba(0,0,0,0.35)] backdrop-blur-2xl"
-          : "border-b border-white/[0.06] bg-ink-950/55 backdrop-blur-xl",
+          ? "border-b border-outline bg-surface/95 shadow-[var(--shadow-elev-1)] backdrop-blur-2xl"
+          : "border-b border-outline/80 bg-surface/95 backdrop-blur-xl",
       )}
     >
       <div className="mx-auto flex h-20 max-w-7xl items-center justify-between gap-4 px-5 sm:px-6 lg:px-8">
@@ -93,7 +93,7 @@ export function Header({ locale, alternatePaths }: { locale: Locale; alternatePa
           aria-label={locale === "ar" ? "الوصابي للتجارة" : "Al-Wosabe for Trading"}
         >
           <Image
-            src="/logo/logo-white.webp"
+            src="/logo.webp"
             alt=""
             width={220}
             height={55}
@@ -104,7 +104,7 @@ export function Header({ locale, alternatePaths }: { locale: Locale; alternatePa
         </Link>
 
         <nav className="hidden items-center gap-0.5 xl:flex" aria-label="Main navigation">
-          {pageLinks.map(link => <Link key={link.path} href={`/${locale}/${link.path}`} aria-current={link.active ? 'page' : undefined} className={cn("animated-underline focus-ring rounded-md px-3.5 py-2 text-sm font-bold", link.active ? "active text-brand-bright" : "text-steel-200 hover:text-white")}>{link.label}</Link>)}
+          {pageLinks.map(link => <Link key={link.path} href={`/${locale}/${link.path}`} aria-current={link.active ? 'page' : undefined} className={cn("animated-underline focus-ring rounded-md px-3.5 py-2 text-sm font-bold", link.active ? "active text-brand-text" : "text-content-muted hover:text-brand-text")}>{link.label}</Link>)}
           {links.filter(([, id]) => !['products', 'quote'].includes(id)).map(([label, id]) => {
             const isActive = sectionActive(id);
             return (
@@ -114,7 +114,7 @@ export function Header({ locale, alternatePaths }: { locale: Locale; alternatePa
                 aria-current={isActive ? (isHome && id !== 'home' ? 'location' : 'page') : undefined}
                 className={cn(
                   "animated-underline focus-ring relative rounded-md px-3.5 py-2 text-sm font-bold transition-colors duration-300",
-                  isActive ? "active text-brand-bright" : "text-steel-200 hover:text-white",
+                  isActive ? "active text-brand-text" : "text-content-muted hover:text-brand-text",
                 )}
               >
                 {label}
@@ -126,10 +126,10 @@ export function Header({ locale, alternatePaths }: { locale: Locale; alternatePa
         <div className="hidden items-center gap-2.5 xl:flex"><CartLink locale={locale} />
           <Link
             href={alternatePaths?.[otherLocale] || `/${otherLocale}`}
-            className="focus-ring group flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white transition-all duration-300 hover:border-brand/50 hover:bg-brand/10"
+            className="focus-ring group flex h-11 w-11 items-center justify-center rounded-full border border-outline bg-surface text-content transition-all duration-300 hover:border-brand/50 hover:bg-brand/10"
             aria-label={locale === "ar" ? "تغيير اللغة إلى الإنجليزية" : "Switch language to English"}
           >
-            <Globe className="h-5 w-5 text-steel-300 transition-transform duration-500 group-hover:rotate-12 group-hover:text-brand-bright" />
+            <Globe className="h-5 w-5 text-content-muted transition-transform duration-500 group-hover:rotate-12 group-hover:text-brand-text" />
           </Link>
           <Button href={`/${locale}/quote-cart`} className="min-h-11 px-4 py-2">
             {cta}
@@ -139,16 +139,16 @@ export function Header({ locale, alternatePaths }: { locale: Locale; alternatePa
         <div className="flex items-center gap-3 xl:hidden"><CartLink locale={locale} />
           <Link
             href={alternatePaths?.[otherLocale] || `/${otherLocale}`}
-            className="focus-ring group flex h-11 w-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-white transition-all duration-300 hover:border-brand/50 hover:bg-brand/10"
+            className="focus-ring group flex h-11 w-11 items-center justify-center rounded-full border border-outline bg-surface text-content transition-all duration-300 hover:border-brand/50 hover:bg-brand/10"
             aria-label={locale === "ar" ? "تغيير اللغة إلى الإنجليزية" : "Switch language to English"}
           >
-            <Globe className="h-5 w-5 text-steel-300 transition-transform duration-500 group-hover:rotate-12 group-hover:text-brand-bright" />
+            <Globe className="h-5 w-5 text-content-muted transition-transform duration-500 group-hover:rotate-12 group-hover:text-brand-text" />
           </Link>
 
           <button
             ref={menuButton}
             type="button"
-            className="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-md border border-white/10 text-white transition-all duration-300 hover:border-brand/50 hover:bg-brand/10 hover:text-brand-bright"
+            className="focus-ring inline-flex h-11 w-11 items-center justify-center rounded-md border border-outline bg-surface text-content transition-all duration-300 hover:border-brand/50 hover:bg-brand/10 hover:text-brand-text"
             aria-label={locale === "ar" ? (open ? "إغلاق القائمة" : "فتح القائمة") : (open ? "Close menu" : "Open menu")}
             aria-controls="mobile-navigation"
             aria-expanded={open}
@@ -164,13 +164,13 @@ export function Header({ locale, alternatePaths }: { locale: Locale; alternatePa
         inert={!open}
         onKeyDown={(event) => { if (event.key === "Escape") setOpen(false); }}
         className={cn(
-          "grid border-t border-white/[0.07] bg-ink-950/97 backdrop-blur-2xl transition-[grid-template-rows] duration-300 xl:hidden",
+          "grid border-t border-outline bg-surface backdrop-blur-2xl transition-[grid-template-rows] duration-300 xl:hidden",
           open ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
       >
         <div className="overflow-hidden">
           <nav className="grid gap-1 px-5 py-5" aria-label="Mobile navigation">
-            {pageLinks.map(link => <Link key={link.path} href={`/${locale}/${link.path}`} onClick={() => setOpen(false)} aria-current={link.active ? 'page' : undefined} className={cn("focus-ring rounded-md px-3 py-3 text-base font-bold hover:bg-brand/10", link.active ? "text-brand-bright" : "text-steel-200 hover:text-white")}>{link.label}</Link>)}
+            {pageLinks.map(link => <Link key={link.path} href={`/${locale}/${link.path}`} onClick={() => setOpen(false)} aria-current={link.active ? 'page' : undefined} className={cn("focus-ring rounded-md px-3 py-3 text-base font-bold hover:bg-brand/10", link.active ? "text-brand-text" : "text-content-muted hover:text-brand-text")}>{link.label}</Link>)}
             {links.filter(([, id]) => !['products', 'quote'].includes(id)).map(([label, id]) => {
               const isActive = sectionActive(id);
               return (
@@ -181,7 +181,7 @@ export function Header({ locale, alternatePaths }: { locale: Locale; alternatePa
                   onClick={() => setOpen(false)}
                   className={cn(
                     "focus-ring rounded-md px-3 py-3 text-base font-bold transition-colors duration-300 hover:bg-brand/10",
-                    isActive ? "text-brand-bright" : "text-steel-200 hover:text-white",
+                    isActive ? "text-brand-text" : "text-content-muted hover:text-brand-text",
                   )}
                 >
                   {label}

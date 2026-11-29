@@ -27,7 +27,7 @@ export function BackToTopButton() {
         <button
           onClick={scrollToTop}
           type="button"
-          className="focus-ring fixed bottom-[84px] end-6 z-[90] flex h-11 w-11 cursor-pointer select-none items-center justify-center rounded-full border border-white/10 bg-ink-900/90 text-brand-bright shadow-[var(--shadow-elev-3)] backdrop-blur-md transition-all hover:border-brand hover:bg-brand hover:text-ink-950"
+          className="focus-ring fixed bottom-[84px] end-6 z-[90] flex h-11 w-11 cursor-pointer select-none items-center justify-center rounded-full border border-outline bg-surface/95 text-brand-text shadow-[var(--shadow-elev-3)] backdrop-blur-md transition-all hover:border-brand hover:bg-brand hover:text-ink-950"
           aria-label="Back to top"
         >
           <ArrowUp size={18} />

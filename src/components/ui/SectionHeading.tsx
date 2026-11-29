@@ -5,33 +5,23 @@ export function SectionHeading({
   title,
   description,
   align = "start",
-  dark = false,
 }: {
   eyebrow: string;
   title: string;
   description?: string;
   align?: "start" | "center";
-  dark?: boolean;
 }) {
   return (
     <div className={cn("max-w-3xl", align === "center" && "mx-auto text-center")}>
       <span
-        className={cn(
-          "mb-5 inline-flex items-center gap-2.5 rounded-full border py-1.5 ps-2.5 pe-3.5 text-xs font-bold uppercase tracking-[0.2em]",
-          dark
-            ? "border-white/10 bg-white/[0.04] text-steel-300"
-            : "border-steel-200 bg-paper text-graphite-500 shadow-[var(--shadow-elev-1)]",
-        )}
+        className="mb-5 inline-flex items-center gap-2.5 rounded-full border border-outline bg-surface py-1.5 ps-2.5 pe-3.5 text-xs font-bold uppercase tracking-[0.2em] text-content-muted shadow-[var(--shadow-elev-1)]"
       >
         <span className="inline-block h-1.5 w-1.5 rounded-full bg-brand" />
         {eyebrow}
       </span>
 
       <h2
-        className={cn(
-          "font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight sm:text-4xl lg:text-[2.75rem]",
-          dark ? "text-white" : "text-ink-900",
-        )}
+        className="font-display text-[1.75rem] font-bold leading-[1.15] tracking-tight text-content sm:text-4xl lg:text-[2.75rem]"
       >
         {title}
       </h2>
@@ -45,10 +35,7 @@ export function SectionHeading({
 
       {description ? (
         <p
-          className={cn(
-            "mt-6 text-base leading-[1.85] sm:text-lg",
-            dark ? "text-steel-300" : "text-graphite-600",
-          )}
+          className="mt-6 text-base leading-[1.85] text-content-muted sm:text-lg"
         >
           {description}
         </p>
