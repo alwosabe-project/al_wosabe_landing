@@ -18,7 +18,11 @@ export function validCoordinates(latitude:unknown,longitude:unknown):latitude is
 export function locatedBranches(cities:PublicCity[]){return cities.flatMap(city=>city.branches.map(branch=>({...branch,cityKey:city.key}))).filter(branch=>branch.locationVerified&&validCoordinates(branch.latitude,branch.longitude))}
 export function haversine(a:{latitude:number;longitude:number},b:{latitude:number;longitude:number}){const radians=(n:number)=>n*Math.PI/180;const p=Math.sin(radians(b.latitude-a.latitude)/2)**2+Math.cos(radians(a.latitude))*Math.cos(radians(b.latitude))*Math.sin(radians(b.longitude-a.longitude)/2)**2;return 6371*2*Math.asin(Math.sqrt(Math.max(0,Math.min(1,p))))}
 export function nearestBranch(cities:PublicCity[],position:{latitude:number;longitude:number}){return locatedBranches(cities).map(branch=>({branch,distance:haversine(position,{latitude:branch.latitude!,longitude:branch.longitude!})})).sort((a,b)=>a.distance-b.distance||a.branch.sortOrder-b.branch.sortOrder||a.branch.code.localeCompare(b.branch.code))[0]??null}
-export function directionsHref(branch:PublicBranch){return branch.locationVerified&&validCoordinates(branch.latitude,branch.longitude)?`https://www.google.com/maps/dir/?api=1&destination=${branch.latitude},${branch.longitude}`:null}
+export function directionsHref(branch:PublicBranch){
+ if(!branch.locationVerified||!validCoordinates(branch.latitude,branch.longitude))return null;
+ if(branch.mapUrl){try{const u=new URL(branch.mapUrl);if(u.protocol==='https:'&&!u.username&&!u.password&&(!u.port||u.port==='443')&&(['www.google.com','google.com'].includes(u.hostname)&&u.pathname.startsWith('/maps/')||u.hostname==='maps.google.com'||u.hostname==='maps.app.goo.gl'||u.hostname==='goo.gl'&&u.pathname.startsWith('/maps/')))return u.href}catch{}}
+ return `https://www.google.com/maps/dir/?api=1&destination=${branch.latitude},${branch.longitude}`;
+}
 export function contactHref(value:string){return `tel:${value.replace(/\s/g,'').replace(/^00/,'+')}`}
 export function cityHref(locale:Locale,key:string){return `/${locale}?city=${encodeURIComponent(key)}#branches`}
 export function catalogListingHref(path:string,query:Record<string,string|undefined>,page:number,scope?:{brand?:string;category?:string}){const params=new URLSearchParams();for(const[key,value]of Object.entries(query))if(value&&(['search','sort','brand','category'].includes(key)||key.startsWith('attr.'))&&!(key==='brand'&&scope?.brand)&&!(key==='category'&&scope?.category))params.set(key,value);params.set('page',String(page));return `${path}?${params}`}
