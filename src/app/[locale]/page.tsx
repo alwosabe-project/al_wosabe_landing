@@ -3,6 +3,8 @@ import { connection } from 'next/server';
 import { LandingPage } from "@/components/sections/LandingPage";
 import { isLocale, type Locale } from "@/lib/locales";
 import { safeData, safeList, getSettings, type BlogPost, type Brand, type Category, type Product } from "@/lib/api";
+import {getBranches,getAbout} from "@/lib/website-data";
+import {BranchLocatorProvider} from "@/components/branches/BranchLocator";
 import { company } from "@/data/site";
 
 import { Header } from "@/components/layout/Header";
@@ -17,7 +19,7 @@ export async function generateMetadata({params}:{params:Promise<{locale:string}>
   return metadata;
 }
 
-export default async function Page({ params }: { params: Promise<{ locale: string }> }) {
+export default async function Page({ params, searchParams }: { params: Promise<{ locale: string }>; searchParams:Promise<Record<string,string|undefined>> }) {
   await connection();
   const { locale: rawLocale } = await params;
 
@@ -26,19 +28,22 @@ export default async function Page({ params }: { params: Promise<{ locale: strin
   }
 
   const locale = rawLocale as Locale;
-  const [categories, brands, featured, posts, settings] = await Promise.all([
+  const query = await searchParams;
+  const [categories, brands, featured, posts, settings, directory, aboutPage] = await Promise.all([
     safeData<Category>(`/api/v1/public/categories?locale=${locale}`, ["categories"]),
-    safeData<Brand>("/api/v1/public/brands", ["brands"]),
+    safeData<Brand>(`/api/v1/public/brands?locale=${locale}`, ["brands"]),
     safeList<Product>(`/api/v1/public/products/featured?locale=${locale}&limit=6`, ["products"]),
     safeList<BlogPost>(`/api/v1/public/blog/posts?locale=${locale}&limit=3`, ["blog-posts"]),
     getSettings(),
+    getBranches(locale),
+    getAbout(locale),
   ]);
   const whatsappNumber = settings.whatsapp || company.whatsappNumber;
   return (
-    <>
+    <BranchLocatorProvider key={query.city||""} initialCity={query.city} locale={locale} directory={directory}>
       <Header locale={locale} />
-      <LandingPage locale={locale} whatsappNumber={whatsappNumber} home={{ categories, brands, featured: settings.showFeaturedProducts === false ? [] : featured.data, posts: settings.showLatestPosts === false ? [] : posts.data }} />
+      <LandingPage directory={directory} aboutPage={aboutPage} locale={locale} whatsappNumber={whatsappNumber} home={{ categories, brands, featured: settings.showFeaturedProducts === false ? [] : featured.data, posts: settings.showLatestPosts === false ? [] : posts.data }} />
       <Footer locale={locale} />
-    </>
+    </BranchLocatorProvider>
   );
 }

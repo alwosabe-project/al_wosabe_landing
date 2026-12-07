@@ -1,0 +1,11 @@
+export interface MapPoint{lat:number;lng:number}
+export interface MapsListener{remove():void}
+export interface GoogleMap{fitBounds(bounds:GoogleBounds,padding?:number):void;setCenter(point:MapPoint):void;setZoom(zoom:number):void;panTo(point:MapPoint):void}
+export interface GoogleBounds{extend(point:MapPoint):void}
+export interface GoogleMarker{map:GoogleMap|null;addListener(name:string,listener:()=>void):MapsListener}
+export interface MapsLibrary{Map:new(element:HTMLElement,options:{center:MapPoint;zoom:number;mapId:string})=>GoogleMap;LatLngBounds:new()=>GoogleBounds}
+export interface MarkerLibrary{AdvancedMarkerElement:new(options:{map:GoogleMap;position:MapPoint;title:string})=>GoogleMarker}
+interface MapsSdk{importLibrary(name:'maps'):Promise<MapsLibrary>;importLibrary(name:'marker'):Promise<MarkerLibrary>}
+declare global{interface Window{google?:{maps:MapsSdk};__alwosabeMapsReady?:()=>void;gm_authFailure?:()=>void}}
+let mapsPromise:Promise<{maps:MapsLibrary;markers:MarkerLibrary}>|undefined;
+export function loadGoogleMaps(){if(mapsPromise)return mapsPromise;mapsPromise=new Promise<void>((resolve,reject)=>{if(window.google?.maps){resolve();return}const key=process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;if(!key){reject(new Error('Maps configuration unavailable'));return}const timer=window.setTimeout(()=>reject(new Error('Maps request timed out')),12000);window.__alwosabeMapsReady=()=>{window.clearTimeout(timer);resolve()};window.gm_authFailure=()=>{window.clearTimeout(timer);reject(new Error('Maps authorization unavailable'));window.dispatchEvent(new Event('alwosabe-maps-error'))};const script=document.createElement('script');script.id='alwosabe-google-maps';script.async=true;script.src=`https://maps.googleapis.com/maps/api/js?${new URLSearchParams({key,v:'quarterly',loading:'async',callback:'__alwosabeMapsReady'})}`;script.onerror=()=>{window.clearTimeout(timer);reject(new Error('Maps network unavailable'))};document.head.appendChild(script)}).then(async()=>{if(!window.google?.maps)throw new Error('Maps unavailable');const[maps,markers]=await Promise.all([window.google.maps.importLibrary('maps'),window.google.maps.importLibrary('marker')]);return{maps,markers}});return mapsPromise}

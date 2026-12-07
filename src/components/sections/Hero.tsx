@@ -8,7 +8,7 @@ import type { content } from "@/data/site";
 import type { Locale } from "@/lib/locales";
 import type { Category, Product } from "@/lib/api";
 
-export function Hero({ locale, years, categories, featured, hero, branchCount }: { locale: Locale; years: number; categories: Category[]; featured: Product[]; hero: typeof content[Locale]["hero"]; branchCount: number }) {
+export function Hero({ locale, years, categories, featured, hero, branchCount, cityCount }: { locale: Locale; years: number; categories: Category[]; featured: Product[]; hero: typeof content[Locale]["hero"]; branchCount: number; cityCount:number }) {
   const isAr = locale === "ar";
   const source = featured.length ? featured : categories;
   const showcaseProducts = source.length ? source.map((item) => {
@@ -22,14 +22,14 @@ export function Hero({ locale, years, categories, featured, hero, branchCount }:
     ? [
         ["1986", "سنة التأسيس"],
         [`${years}+`, "عامًا من الخبرة"],
-        [`${branchCount}`, "فروع رئيسية"],
-        ["50K+", "عميل وتاجر"],
+        [`${cityCount}`, "مدن نشطة"],
+        [`${branchCount}`, "فروع مؤكدة"],
       ]
     : [
         ["1986", "Established"],
         [`${years}+`, "Years"],
-        [`${branchCount}`, "Branches"],
-        ["50K+", "Clients"],
+        [`${cityCount}`, "Active cities"],
+        [`${branchCount}`, "Confirmed branches"],
       ];
 
   return (

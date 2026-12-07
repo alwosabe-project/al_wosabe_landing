@@ -13,10 +13,10 @@ import { ParallaxImage } from "@/components/ui/ParallaxImage";
 import { BrandMarquee } from "@/components/ui/BrandMarquee";
 import { Hero } from "@/components/sections/Hero";
 import { CatalogCard } from '@/components/catalog/CatalogCard';
-import { Distribution } from "@/components/sections/Distribution";
-import { Branches } from "@/components/sections/Branches";
+import {DistributionSection,BranchesSection,NearestBranchButton} from "@/components/branches/BranchLocator";
+import type {BranchDirectory} from "@/lib/website";
+import type {AboutPage} from "@/lib/website-data";
 import {
-  branches,
   company,
   content,
   structuredOrganization,
@@ -28,15 +28,15 @@ import { cn, whatsappHref } from "@/lib/utils";
 
 export type HomeData = { categories: Category[]; brands: Brand[]; featured: Product[]; posts: BlogPost[] };
 
-export function LandingPage({ locale, home, whatsappNumber }: { locale: Locale; home: HomeData; whatsappNumber: string }) {
+export function LandingPage({ locale, home, whatsappNumber, directory, aboutPage }: { locale: Locale; home: HomeData; whatsappNumber: string; directory:BranchDirectory; aboutPage:AboutPage }) {
   const years = new Date().getFullYear() - company.establishedYear;
 
   return (
     <>
       <main className="overflow-x-hidden">
-        <Hero locale={locale} years={years} categories={home.categories} featured={home.featured} hero={content[locale].hero} branchCount={branches.length} />
-        <Stats locale={locale} years={years} />
-        <About locale={locale} />
+        <Hero locale={locale} years={years} categories={home.categories} featured={home.featured} hero={content[locale].hero} cityCount={directory.cities.length} branchCount={directory.cities.reduce((count,city)=>count+city.branches.length,0)} />
+        <Stats locale={locale} years={years} cityCount={directory.cities.length} />
+        <About locale={locale} page={aboutPage} />
         <Operations locale={locale} />
         <Products locale={locale} categories={home.categories} />
         {home.featured.length > 0 && <section id="featured-products" className="bg-surface py-20"><Container>
@@ -45,11 +45,11 @@ export function LandingPage({ locale, home, whatsappNumber }: { locale: Locale; 
         </Container></section>}
         <Brands locale={locale} brands={home.brands} />
         <LatestPosts locale={locale} posts={home.posts} />
-        <Distribution locale={locale} heading={<SectionHeading {...content[locale].distribution} />} />
+        <DistributionSection heading={<SectionHeading {...content[locale].distribution} />} />
         <Fleet locale={locale} />
-        <Branches locale={locale} heading={<SectionHeading {...content[locale].branches} />} />
-        <Values locale={locale} />
-        <Team locale={locale} />
+        <BranchesSection heading={<SectionHeading {...content[locale].branches} />} />
+        <Values locale={locale} page={aboutPage} />
+        <Team locale={locale} page={aboutPage} />
         <Quote locale={locale} categories={home.categories} whatsappNumber={whatsappNumber} />
       </main>
       <script
@@ -71,7 +71,7 @@ export function LandingPage({ locale, home, whatsappNumber }: { locale: Locale; 
 
 /* ───────────────────────── Hero ───────────────────────── */
 /* ───────────────────────── Stats ───────────────────────── */
-function Stats({ locale, years }: { locale: Locale; years: number }) {
+function Stats({ locale, years, cityCount }: { locale: Locale; years: number; cityCount:number }) {
   const stats = content[locale].stats;
 
   return (
@@ -82,8 +82,9 @@ function Stats({ locale, years }: { locale: Locale; years: number }) {
           {stats.items.map(([value, label], index) => {
             const isYears = value === "years";
             const numeric = /^\d/.test(value);
-            const numberValue = isYears ? years : numeric ? Number.parseInt(value, 10) : null;
-            const suffix = value.includes("+") || isYears ? "+" : "";
+            const isCities = value === "7+";
+            const numberValue = isCities ? cityCount : isYears ? years : numeric ? Number.parseInt(value, 10) : null;
+            const suffix = !isCities && (value.includes("+") || isYears) ? "+" : "";
 
             return (
               <Reveal key={label} delay={index * 0.08} className={cn(index === 4 && "col-span-2 lg:col-span-1")}>
@@ -91,7 +92,7 @@ function Stats({ locale, years }: { locale: Locale; years: number }) {
                   <strong className="font-display block text-3xl font-extrabold tabular-nums text-content sm:text-[2.5rem]">
                     {numberValue === null ? value : <AnimatedCounter value={numberValue} suffix={suffix} />}
                   </strong>
-                  <span className="mt-3 block text-xs font-bold leading-6 text-content-muted sm:text-sm">{label}</span>
+                  <span className="mt-3 block text-xs font-bold leading-6 text-content-muted sm:text-sm">{isCities ? (locale === "ar" ? "مدن نشطة" : "Active cities") : label}</span>
                 </div>
               </Reveal>
             );
@@ -103,17 +104,18 @@ function Stats({ locale, years }: { locale: Locale; years: number }) {
 }
 
 /* ───────────────────────── About + Timeline ───────────────────────── */
-function About({ locale }: { locale: Locale }) {
-  const about = content[locale].about;
+function About({ locale, page }: { locale: Locale; page:AboutPage }) {
+  const about = {...content[locale].about,title:page.content.introTitle,paragraphs:page.content.introParagraphs,timeline:page.content.timeline.map(item=>[item.label,item.text])};
 
   return (
     <section id="about" className="bg-surface py-20 sm:py-28">
       <Container className="grid gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
         <Reveal direction="right">
           <div className="overflow-hidden rounded-2xl border border-outline bg-surface-alt p-8 text-content shadow-[var(--shadow-elev-3)]">
+            <Image src={page.introImage?.url || '/images/operations/warehouse.webp'} alt={(locale==='ar'?page.introImage?.altAr:page.introImage?.altEn) || (locale==='ar'?'مستودعات الوصابي':'Al-Wosabe warehouse')} width={800} height={450} className="mb-6 aspect-video w-full rounded-xl object-cover" sizes="(max-width:1024px) 100vw, 45vw"/>
             <div className="mb-7 h-[3px] w-16 rounded-full bg-[image:var(--grad-brand)]" />
             <div className="rounded-xl border border-outline bg-surface p-7">
-              {about.timeline.map(([year, text], idx) => (
+              {page.visibleSections.includes('timeline')&&about.timeline.map(([year, text], idx) => (
                 <div key={year} className="relative pb-9 ps-7 last:pb-0">
                   <div
                     className="absolute bottom-0 start-[3px] top-1 w-px bg-outline"
@@ -130,10 +132,11 @@ function About({ locale }: { locale: Locale }) {
         <Reveal>
           <SectionHeading eyebrow={about.eyebrow} title={about.title} />
           <div className="mt-7 grid gap-4 text-base leading-[1.9] text-content-muted">
-            {about.paragraphs.map((paragraph) => (
+            {page.visibleSections.includes('intro')&&about.paragraphs.map((paragraph) => (
               <p key={paragraph}>{paragraph}</p>
             ))}
           </div>
+          <Button href={`/${locale}/about`} variant="secondary" className="mt-6">{locale==='ar'?'تعرف علينا أكثر':'Learn more about us'}</Button>
         </Reveal>
       </Container>
     </section>
@@ -249,8 +252,9 @@ function Brands({ locale, brands }: { locale: Locale; brands: Brand[] }) {
           <SectionHeading eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
         </div>
         <Reveal delay={0.1}>
-          <BrandMarquee brands={brands.filter((brand) => brand.logo).map((brand) => ({ name: brand.name, logo: brand.logo!.url }))} locale={locale} />
+          <BrandMarquee brands={brands.map((brand) => ({ id:brand.id,slug:brand.slug,name: brand.name, logo: brand.logo?.url }))} locale={locale} />
         </Reveal>
+        <Link href={`/${locale}/brands`} className="focus-ring mt-6 inline-flex font-bold text-brand-text">{locale==='ar'?'استعراض جميع العلامات':'Browse all brands'}</Link>
       </Container>
     </section>
   );
@@ -313,9 +317,7 @@ function Fleet({ locale }: { locale: Locale }) {
             ))}
           </div>
           <div className="mt-7">
-            <Button href="#branches" variant="steel">
-              {isAr ? "تواصل مع أقرب فرع" : "Contact nearest branch"}
-            </Button>
+            <NearestBranchButton/>
           </div>
         </Reveal>
 
@@ -354,8 +356,9 @@ function Fleet({ locale }: { locale: Locale }) {
 
 /* ───────────────────────── Branches + Modal ───────────────────────── */
 /* ───────────────────────── Values ───────────────────────── */
-function Values({ locale }: { locale: Locale }) {
-  const copy = content[locale].values;
+function Values({ locale, page }: { locale: Locale; page:AboutPage }) {
+  if(!page.visibleSections.includes("values")) return null;
+  const copy = {...content[locale].values,items:page.content.values.map(item=>[item.title,item.text])};
 
   return (
     <section className="bg-surface py-20 sm:py-28">
@@ -363,7 +366,7 @@ function Values({ locale }: { locale: Locale }) {
         <SectionHeading eyebrow={copy.eyebrow} title={copy.title} align="center" />
         <div className="mt-14 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-6">
           {copy.items.map(([title, description], index) => {
-            const Icon = valueIcons[index];
+            const Icon = valueIcons[index % valueIcons.length];
             return (
               <Reveal key={title} delay={index * 0.06} className={cn(index === 2 && "col-span-2 md:col-span-1")}>
                 <article className="accent-top card-rise group h-full rounded-2xl border border-outline bg-page p-6 text-center shadow-[var(--shadow-elev-1)] hover:border-steel-300 sm:p-8">
@@ -384,8 +387,9 @@ function Values({ locale }: { locale: Locale }) {
 }
 
 /* ───────────────────────── Team ───────────────────────── */
-function Team({ locale }: { locale: Locale }) {
-  const copy = content[locale].team;
+function Team({ locale, page }: { locale: Locale; page:AboutPage }) {
+  if(!page.visibleSections.includes("team")) return null;
+  const copy = {...content[locale].team,title:page.content.teamTitle,description:page.content.teamText};
   const isAr = locale === "ar";
 
   const teamItems = [

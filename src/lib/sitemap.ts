@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import type {AboutPage} from './website-data';
 import { apiGet, type ApiList, type CompletedTender, type Product, type BlogPost, type Brand, type Category, type BlogTaxonomy, type SeoContent } from './api';
 import { absoluteUrl, productionIndexing } from './site-url';
 import { isExcluded, languagePaths, type SeoSettings } from './seo';
@@ -26,7 +27,7 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
   if (settings.indexable === false) return [];
   const entries: MetadataRoute.Sitemap = [];
   for (const locale of ['ar', 'en'] as const) {
-    const [tenders, products, posts, categories, brands, blogCategories, tags] = await Promise.all([
+    const [tenders, products, posts, categories, brands, blogCategories, tags, about] = await Promise.all([
       allPages<CompletedTender>(`/api/v1/public/completed-tenders?locale=${locale}`, ['completed-tenders']),
       allPages<Product>(`/api/v1/public/products?locale=${locale}`, ['products']),
       allPages<BlogPost>(`/api/v1/public/blog/posts?locale=${locale}`, ['blog-posts']),
@@ -34,9 +35,10 @@ export async function buildSitemapEntries(): Promise<MetadataRoute.Sitemap> {
       apiGet<{ data: Brand[] }>(`/api/v1/public/brands?locale=${locale}`, ['brands']).then((response) => response.data),
       apiGet<{ data: BlogTaxonomy[] }>(`/api/v1/public/blog/categories?locale=${locale}`, ['blog-posts', 'blog-categories']).then((response) => response.data),
       apiGet<{ data: BlogTaxonomy[] }>(`/api/v1/public/blog/tags?locale=${locale}`, ['blog-posts', 'blog-tags']).then((response) => response.data),
+      apiGet<{data:AboutPage|null}>(`/api/v1/public/pages/about?locale=${locale}`,['site-pages'],300).then(response=>response.data),
     ]);
-    for (const suffix of ['', '/products', '/blog', '/completed-tenders']) {
-      if ((suffix === '/products' && !products.length) || (suffix === '/blog' && !posts.length) || (suffix === '/completed-tenders' && !tenders.some(t => t.indexable !== false))) continue;
+    for (const suffix of ['', '/about', '/brands', '/products', '/blog', '/completed-tenders']) {
+      if ((suffix === '/about' && (!about || about.indexable === false)) || (suffix === '/brands' && !brands.length) || (suffix === '/products' && !products.length) || (suffix === '/blog' && !posts.length) || (suffix === '/completed-tenders' && !tenders.some(t => t.indexable !== false))) continue;
       const path = `/${locale}${suffix}`;
       if (!isExcluded(path, settings)) entries.push({
         url: absoluteUrl(path),

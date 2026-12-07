@@ -1,47 +1,25 @@
 import Image from "next/image";
 import { Mail, MapPin, Phone, MessageSquare, ArrowUpRight } from "lucide-react";
-import { branches, company, content } from "@/data/site";
+import { company, content } from "@/data/site";
 import type { Locale } from "@/lib/locales";
 import { Container } from "@/components/ui/Container";
 import { phoneHref, whatsappHref } from "@/lib/utils";
 import { getSettings } from "@/lib/api";
+import {getNavigation,getBranches} from "@/lib/website-data";
+import {navigationLabel,navigationHref} from "@/lib/website";
+import {CityLink} from "@/components/branches/BranchLocator";
 import {PrivacySettingsButton} from '@/components/marketing/MarketingProvider';
 
 export async function Footer({ locale }: { locale: Locale }) {
-  const settings = await getSettings();
+  const [settings,navigation,directory] = await Promise.all([getSettings(),getNavigation(),getBranches(locale)]);
   const whatsappNumber = settings.whatsapp || company.whatsappNumber;
   const phone = settings.phone || whatsappNumber;
   const labels = content[locale];
   const year = new Date().getFullYear();
   const isAr = locale === "ar";
 
-  const productLinks = isAr
-    ? [
-      ["كتالوج المنتجات", `/${locale}/products`],
-      ["المدونة", `/${locale}/blog`],
-      ["المناقصات المنفذة", `/${locale}/completed-tenders`],
-    ]
-    : [
-      ["Product Catalog", `/${locale}/products`],
-      ["Blog", `/${locale}/blog`],
-      ["Completed Tenders", `/${locale}/completed-tenders`],
-    ];
-
-  const branchLinks = isAr
-    ? [
-      ["فرع صنعاء", "#branches"],
-      ["فرع الحديدة", "#branches"],
-      ["فرع المكلا", "#branches"],
-      ["فرع عدن", "#branches"],
-      ["فرع تعز", "#branches"],
-    ]
-    : [
-      ["Sana'a Branch", "#branches"],
-      ["Hodeidah Branch", "#branches"],
-      ["Mukalla Branch", "#branches"],
-      ["Aden Branch", "#branches"],
-      ["Taiz Branch", "#branches"],
-    ];
+  const productLinks = navigation.items.filter(item=>item.visibleInFooter&&item.key!=='branches').map(item=>[navigationLabel(item.key,locale),navigationHref(item.key,locale)]);
+  const branchLinks = navigation.items.find(item=>item.key==='branches')?.visibleInFooter ? directory.cities : [];
 
   const directMessage = isAr
     ? "مرحباً، أريد التواصل مع الوصابي للتجارة."
@@ -94,22 +72,16 @@ export async function Footer({ locale }: { locale: Locale }) {
           <div className="flex flex-col items-center text-center sm:items-start sm:text-start">
             <h3 className="font-display mb-5 w-full text-base font-bold text-content">{isAr ? "الفروع" : "Branches"}</h3>
             <div className="flex w-full flex-wrap justify-center gap-x-4 gap-y-2.5 text-sm text-content-muted sm:grid sm:gap-2.5">
-              {branchLinks.map(([label, href]) => (
-                <a
-                  key={label}
-                  href={href.startsWith('#') ? `/${locale}${href}` : href}
-                  className="animated-underline w-fit transition-colors duration-300 hover:text-brand-text"
-                >
-                  {label}
-                </a>
+              {branchLinks.map(city => (
+                <CityLink key={city.id} locale={locale} cityKey={city.key} className="animated-underline focus-ring w-fit transition-colors duration-300 hover:text-brand-text">{city.name}</CityLink>
               ))}
-              <a
+              {branchLinks.length>0&&<a
                 href={`/${locale}#branches`}
                 className="mt-2 flex w-full items-center justify-center gap-1 text-xs font-bold text-brand-text transition-colors hover:text-brand-text sm:w-auto sm:justify-start"
               >
                 <span>{isAr ? "استعراض كل الفروع" : "View All Branches"}</span>
                 <ArrowUpRight size={14} className="rtl:-scale-x-100" />
-              </a>
+              </a>}
             </div>
           </div>
 
