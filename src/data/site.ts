@@ -133,7 +133,7 @@ export const content = {
     branches: {
       eyebrow: "الفروع والتواصل",
       title: "اختر المدينة وتواصل مباشرة",
-      description: "كل رقم قابل للضغط للاتصال مباشرة، مع عرض منظم يمنع ازدحام الأرقام على الموبايل.",
+      description: "نحن أقرب إليك. اختر مدينتك للوصول إلى أرقام التواصل، تفاصيل الفروع والاتجاهات بكل سهولة.",
       call: "اتصال",
     },
     values: {
@@ -234,7 +234,7 @@ export const content = {
     branches: {
       eyebrow: "Branches & Contact",
       title: "Choose a city and contact directly",
-      description: "Every phone number is tappable, with a clean layout that avoids clutter on mobile.",
+      description: "Closer to you. Find your city for direct contact numbers, branch details, and directions in one place.",
       call: "Call",
     },
     values: {

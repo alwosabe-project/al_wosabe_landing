@@ -8,7 +8,7 @@ export interface GoogleMap {
 }
 export interface GoogleBounds {extend(point:MapPoint):void}
 export interface GoogleMarker {map:GoogleMap|null;addListener(name:string,listener:()=>void):MapsListener}
-export interface MapsLibrary {Map:new(element:HTMLElement,options:{center:MapPoint;zoom:number;mapId:string})=>GoogleMap}
+export interface MapsLibrary {Map:new(element:HTMLElement,options:{center:MapPoint;zoom:number;mapId:string;colorScheme?:'LIGHT'})=>GoogleMap}
 export interface CoreLibrary {LatLngBounds:new()=>GoogleBounds}
 export interface MarkerLibrary {AdvancedMarkerElement:new(options:{map:GoogleMap;position:MapPoint;title:string})=>GoogleMarker}
 interface MapsSdk {
