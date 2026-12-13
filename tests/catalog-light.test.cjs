@@ -19,3 +19,14 @@ const {formatUnit,formatCatalogValue,formatVariantOptions,formatSpecification}=f
 test('canonical values display bilingual labels and units without changing stored codes',()=>{const definition={key:'color',labelAr:'اللون',labelEn:'Color',optionLabels:{blue:{ar:'أزرق',en:'Blue'}}};const raw={color:'blue'};assert.equal(formatVariantOptions(raw,[definition],'ar'),'اللون: أزرق');assert.equal(formatVariantOptions(raw,[definition],'en'),'Color: Blue');assert.deepEqual(raw,{color:'blue'});assert.equal(formatUnit('piece','ar'),'قطعة');assert.equal(formatUnit('set','ar'),'طقم');assert.equal(formatUnit('pair','en'),'Pair');assert.equal(formatSpecification(16,{key:'rim_diameter',unit:'in'},'ar'),'16 بوصة');});
 test('options use definition order and meaningful labels rather than object insertion order',()=>{const definitions=[{key:'color',labelAr:'اللون',sortOrder:2},{key:'position',labelAr:'الموضع',sortOrder:1}];assert.equal(formatVariantOptions({color:'red',position:'front'},definitions,'ar'),'الموضع: أمامي / اللون: أحمر');});
 test('legacy and unknown values have safe metadata-free fallbacks',()=>{assert.equal(formatVariantOptions({color:'lime_green'},undefined,'ar'),'اللون: أخضر ليموني');assert.equal(formatCatalogValue('aluminum',{key:'material'},'ar'),'ألمنيوم');assert.equal(formatCatalogValue('unknown',{key:'material'},'ar'),'unknown');assert.equal(formatCatalogValue(false,undefined,'ar'),'لا');assert.equal(formatCatalogValue(true,undefined,'en'),'Yes');assert.equal(formatUnit('custom','ar'),'custom');assert.equal(formatCatalogValue(null,undefined,'ar'),'');assert.equal(formatCatalogValue('prototype',{key:'constructor'},'ar'),'prototype');});
+
+test('localized product metadata follows live facts with no synthetic brand',()=>{
+  const path=require('node:path').resolve(__dirname,'../src/lib/catalog-description.ts');
+  const m=new Module(path,module);
+  m._compile(ts.transpileModule(fs.readFileSync(path,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS}}).outputText,path);
+  const describe=m.exports.productDescription, product={name:'إطار',brand:null,primaryCategory:{name:'عجلات'}};
+  assert.match(describe(product,'ar'),/إطار · عجلات/);
+  assert.equal(describe({...product,shortDescription:'<b>Short</b>',description:'Long'},'en'),'Short');
+  assert.equal(describe({...product,seoDescription:'Custom',shortDescription:'Short'},'en'),'Custom');
+  assert.match(describe({...product,name:'New',brand:{name:'Brand'}},'en'),/New · عجلات · Brand/);
+});
