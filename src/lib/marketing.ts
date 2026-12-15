@@ -1,4 +1,5 @@
 'use client';
+import {clearReports,configureReports,report,type Outcome,type Reporting} from './browser-reports';
 
 export const eventNames=['page_view','view_item_list','select_item','view_item','search','view_content','contact_intent','quote_whatsapp_open','generate_lead'] as const;
 export type EventName=typeof eventNames[number];
@@ -7,7 +8,7 @@ export type Consent={analytics:boolean;ads:boolean;version:1};
 export const publicApiOrigin=process.env.NEXT_PUBLIC_API_URL||'http://localhost:4000';
 export interface Integration {enabled:boolean;mode:'browser'|'server'|'both';environment:'production'|'test';publicConfig:Record<string,string|boolean>}
 export interface EventRule {provider:Provider;eventName:EventName;browserEnabled:boolean;serverEnabled:boolean;conversionLabel?:string;conversionId?:string}
-export interface MarketingConfig {consent:{version:1;analyticsDefault:false;adsDefault:false};providers:Partial<Record<Provider,Integration>>;eventRules:EventRule[]}
+export interface MarketingConfig {observability?:Reporting;consent:{version:1;analyticsDefault:false;adsDefault:false};providers:Partial<Record<Provider,Integration>>;eventRules:EventRule[]}
 type TagFunction=((...args:unknown[])=>void)&{q?:unknown[][];queue?:unknown[][];push?:(args:unknown[])=>void;loaded?:boolean;version?:string;callMethod?:(...args:unknown[])=>void;handleRequest?:(...args:unknown[])=>void};
 type VendorWindow=Window&{dataLayer?:unknown[];gtag?:TagFunction;fbq?:TagFunction;_fbq?:TagFunction;TiktokAnalyticsObject?:string;ttq?:Record<string,unknown>;snaptr?:TagFunction;lintrk?:TagFunction;_linkedin_partner_id?:string;_linkedin_data_partner_ids?:string[];pintrk?:TagFunction};
 let activeConfig:MarketingConfig|null=null;
@@ -25,7 +26,7 @@ function canUse(provider:Provider) { return provider==='ga4'?consent.analytics:p
 export function readConsent():Consent|null {
   try { const saved=JSON.parse(localStorage.getItem('aw-consent-v1')||'null');return saved?.version===1&&typeof saved.analytics==='boolean'&&typeof saved.ads==='boolean'?{analytics:saved.analytics,ads:saved.ads,version:1}:null; } catch { return null; }
 }
-export function configureMarketing(config:MarketingConfig) { activeConfig=config; }
+export function configureMarketing(config:MarketingConfig) { activeConfig=config;configureReports(config.observability,publicApiOrigin); }
 function load(src:string):Promise<void> {
   const existing=scripts.get(src);if(existing)return existing;
   const promise=new Promise<void>((resolve,reject)=>{const script=document.createElement('script');const timer=setTimeout(()=>reject(new Error('Tag unavailable')),8000);script.async=true;script.src=src;script.referrerPolicy='no-referrer';script.onload=()=>{clearTimeout(timer);resolve();};script.onerror=()=>{clearTimeout(timer);reject(new Error('Tag unavailable'));};document.head.appendChild(script);});
@@ -42,6 +43,7 @@ function clientId(create=true) {
 }
 export async function applyConsent(next:Consent,persist=false) {
   const previous=consent,previousClient=clientId(false);consent=next;ready=false;
+  if((previous.analytics&&!next.analytics)||(previous.ads&&!next.ads)){pending.length=0;clearReports();}
   if(persist){
     try{localStorage.setItem('aw-consent-v1',JSON.stringify({...next,updatedAt:new Date().toISOString()}));}catch{/* Storage is optional. */}
     if(previousClient){
@@ -74,8 +76,8 @@ async function initializeTags() {
           const tag=googleTag(),id=provider==='ga4'?c.measurementId:c.conversionId;
           tag('js',new Date());tag('config',id,{send_page_view:false,...(provider==='ga4'?{client_id:clientId()}:{}),allow_ad_personalization_signals:consent.ads});
           // One Google library serves both destinations.
-          const existing=[...scripts.keys()].some(url=>url.startsWith('https://www.googletagmanager.com/gtag/js'));
-          if(!existing)await load(`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`);break;
+          const existing=[...scripts.keys()].find(url=>url.startsWith('https://www.googletagmanager.com/gtag/js'));
+          await load(existing||`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`);break;
         }
         case 'meta':{
           if(!w.fbq){const f:TagFunction=function(...args){if(f.callMethod)f.callMethod(...args);else f.queue!.push(args);};f.queue=[];f.loaded=true;f.version='2.0';w.fbq=f;w._fbq=f;}
@@ -119,8 +121,23 @@ export function trackEvent(eventName:EventName,payload:{contentId?:string;eventI
   // Explicit fields only: no search strings, names, phones, referrers or query URLs.
   const data={event_id:eventId,page_location:location.origin+sourcePath,page_title:document.title,language:locale,...(payload.contentId?{content_id:payload.contentId}: {})};
   for(const rule of activeConfig.eventRules){
-    const integration=activeConfig.providers[rule.provider];if(rule.eventName!==eventName||!rule.browserEnabled||!integration?.enabled||integration.environment!=='production'||!initialized.has(rule.provider)||!canUse(rule.provider))continue;
-    try{switch(rule.provider){
+    const integration=activeConfig.providers[rule.provider];if(rule.eventName!==eventName||!rule.browserEnabled||!integration?.enabled||integration.environment!=='production'||integration.mode==='server'||!canUse(rule.provider))continue;
+    const p=rule.provider;
+    if(((p==='ga4'||p==='google_ads')&&integration.publicConfig.googleMode==='gtm')||
+      (p==='google_ads'&&!rule.conversionLabel)||(p==='linkedin'&&!rule.conversionId))continue;
+    let outcome:Outcome='dispatched';
+    try{
+      const sdk=()=>{switch(p){
+        case 'gtm':return w.dataLayer?.push;
+        case 'ga4':case 'google_ads':return w.gtag;
+        case 'meta':return w.fbq;
+        case 'tiktok':return eventName==='page_view'?w.ttq?.page:w.ttq?.track;
+        case 'snapchat':return w.snaptr;
+        case 'linkedin':return w.lintrk;
+        case 'pinterest':return w.pintrk;
+      }};
+      if(!initialized.has(p)||typeof sdk()!=='function')outcome='sdk_unavailable';
+      else switch(rule.provider){
       case 'gtm':w.dataLayer?.push({event:eventName,...data,aw_consent:{...consent}});break;
       case 'ga4':if(integration.publicConfig.googleMode!=='gtm')w.gtag?.('event',eventName,{...data,send_to:integration.publicConfig.measurementId});break;
       case 'google_ads':if(integration.publicConfig.googleMode!=='gtm'&&rule.conversionLabel)w.gtag?.('event','conversion',{send_to:`${integration.publicConfig.conversionId}/${rule.conversionLabel}`,transaction_id:eventId});break;
@@ -129,7 +146,8 @@ export function trackEvent(eventName:EventName,payload:{contentId?:string;eventI
       case 'snapchat':if(snapEvents[eventName])w.snaptr?.('track',snapEvents[eventName],{client_dedup_id:eventId,...(payload.contentId?{item_ids:[payload.contentId]}:{})});break;
       case 'linkedin':if(rule.conversionId)w.lintrk?.('track',{conversion_id:Number(rule.conversionId),event_id:eventId});break;
       case 'pinterest':if(pinterestEvents[eventName])w.pintrk?.('track',pinterestEvents[eventName],{event_id:eventId,...(pinterestEvents[eventName]==='custom'?{content_name:eventName}:{}),...(payload.contentId?{product_id:payload.contentId}:{})});break;
-    }}catch{/* Isolate platform errors. */}
+    }}catch{outcome='error';}
+    try{report(eventId,eventName,p,outcome,locale,sourcePath);}catch{/* Optional observation. */}
   }
   const server=activeConfig.eventRules.some(r=>r.eventName===eventName&&r.serverEnabled&&activeConfig!.providers[r.provider]?.enabled&&activeConfig!.providers[r.provider]?.environment==='production'&&canUse(r.provider));
   if(server)void fetch(`${publicApiOrigin}/api/v1/public/marketing/events`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({eventId,eventName,sourcePath,locale,contentId:payload.contentId,consent,clientId:clientId()}),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'}).catch(()=>{});
