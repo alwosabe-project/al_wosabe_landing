@@ -36,7 +36,7 @@ export function MarketingProvider({config,locale}:{config:MarketingConfig;locale
     document.addEventListener('click',click,true);document.addEventListener('submit',submit);
     return()=>{active=false;window.removeEventListener('aw:privacy',privacy);document.removeEventListener('click',click,true);document.removeEventListener('submit',submit);};
   },[config,isPreview,pathname,routeKey,consentValue]);
-  async function save(value:Consent){sessionConsent=value;setChoice(value);setOpen(false);await applyConsent(value,true);window.dispatchEvent(new Event('aw:consent-saved'));if(publicPath()){if(previous.current!==routeKey&&trackEvent('page_view'))previous.current=routeKey;window.dispatchEvent(new Event('aw:marketing-ready'));}}
+  async function save(value:Consent){sessionConsent=value;setChoice(value);setOpen(false);await applyConsent(value,true);window.dispatchEvent(new Event('aw:consent-saved'));}
   if(isPreview||(!open&&consentValue!==''))return null;
   return <section role="dialog" aria-modal="false" aria-labelledby="privacy-title" dir={isAr?'rtl':'ltr'} className="fixed bottom-4 start-4 end-4 z-[110] max-w-xl rounded-2xl border border-outline bg-surface p-5 text-content shadow-2xl sm:end-auto">
     <h2 id="privacy-title" className="text-lg font-bold">{isAr?'اختيارات الخصوصية':'Privacy choices'}</h2>

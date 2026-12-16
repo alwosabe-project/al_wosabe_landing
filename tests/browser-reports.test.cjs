@@ -10,11 +10,11 @@ function setup({ enabled = true, fail = false, network, server = false } = {}) {
     window = new EventTarget(),
     document = new EventTarget();
   window.location = { pathname: '/ar/products/private' };
-  document.createElement = () => ({});
+  document.createElement = () => ({remove() {}});
   document.head = { appendChild: (s) => (fail ? s.onerror() : s.onload()) };
   window.gtag = (...args) => calls.push(args);
   const modules = {};
-  for (const file of ['browser-reports', 'marketing']) {
+  for (const file of ['sdk-loader', 'browser-reports', 'marketing']) {
     const code = ts.transpileModule(fs.readFileSync('src/lib/' + file + '.ts', 'utf8'), {
       compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
     }).outputText;

@@ -2,12 +2,13 @@ import type { EventName, Provider } from './marketing';
 
 export type Reporting = {
   enabled: boolean;
+  sdkDiagnostics?: boolean;
   batchSize: number;
   flushMs: number;
   maxQueue: number;
   retries: number;
 };
-export type Outcome = 'dispatched' | 'sdk_unavailable' | 'error' | 'blocked';
+export type Outcome = 'dispatched' | 'sdk_unavailable' | 'error' | 'blocked' | import('./sdk-loader').Failure;
 type RecordItem = {
   eventId: string;
   eventName: EventName;
@@ -120,7 +121,7 @@ export function report(
       eventId,
       eventName,
       provider,
-      status,
+      status: !options.sdkDiagnostics && status.startsWith('sdk_') ? 'sdk_unavailable' : status,
       locale,
       sourcePath: '/' + locale + (section ? '/' + section : ''),
       environment: 'production',
