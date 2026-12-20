@@ -3,7 +3,7 @@ import type { Locale } from './locales';
 const API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 export interface Media { id: string; url: string; altAr?: string; altEn?: string }
 export interface SeoContent { publishedItemCount?: number; indexable?: boolean; ogImageUrl?: string; updatedAt?: string; alternateSlugs?: Record<string,string> }
-export interface Category extends SeoContent { navigationHidden?: boolean; id: string; name: string; slug: string; description: string; seoTitle?: string; seoDescription?: string; image?: Media | null }
+export interface Category extends SeoContent { navigationHidden?: boolean; systemKey?: string | null; id: string; name: string; slug: string; description: string; seoTitle?: string; seoDescription?: string; image?: Media | null }
 export interface Brand extends SeoContent { id: string; name: string; slug: string; descriptionAr?: string; descriptionEn?: string; seoTitleAr?: string; seoTitleEn?: string; seoDescriptionAr?: string; seoDescriptionEn?: string; logo?: Media | null }
 export interface ProductVariant {id:string;sku:string;manufacturerPartNumber?:string|null;options:Record<string,string|number|boolean>;specifications?:Record<string,string|number|boolean>;unit:string;image?:Media|null}
 export interface CatalogFilter {key:string;labelAr:string;labelEn:string;dataType:string;values:Array<string|number|boolean>;optionLabels?:DisplayAttribute['optionLabels'];unit?:string|null}

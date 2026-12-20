@@ -11,3 +11,13 @@ test('hero order is independent of catalog, skips hidden and unavailable records
   assert.deepEqual(heroCategories(categories),[]);
   assert.deepEqual(visibleCategories(categories),[categories[0],categories[2],categories[3]]);
 });
+
+test('only populated system categories appear, last in either locale',()=>{
+  for(const name of ['المزيد','More']){
+    const more={id:'system',name,systemKey:'FALLBACK_CATEGORY',publishedItemCount:1};
+    const regular={id:'regular',name:'More',publishedItemCount:0};
+    assert.deepEqual(visibleCategories([{...more,publishedItemCount:0},regular]),[regular]);
+    assert.deepEqual(visibleCategories([more,regular]),[regular,more]);
+    assert.deepEqual(heroCategories([more,regular],['system','regular']),[regular,more]);
+  }
+});
