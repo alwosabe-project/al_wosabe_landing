@@ -37,7 +37,6 @@ export function LandingPage({ locale, home, whatsappNumber, directory, aboutPage
         <Hero locale={locale} years={years} categories={home.heroCategories} featured={[]} hero={content[locale].hero} cityCount={directory.cities.length} branchCount={directory.cities.reduce((count,city)=>count+city.branches.length,0)} />
         <Stats locale={locale} years={years} cityCount={directory.cities.length} />
         <About locale={locale} page={aboutPage} />
-        <Operations locale={locale} />
         <Products locale={locale} categories={home.categories} />
         {home.featured.length > 0 && <section id="featured-products" className="bg-surface py-20"><Container>
           <SectionHeading eyebrow={locale === 'ar' ? 'من الكتالوج' : 'From our catalog'} title={locale === 'ar' ? 'منتجات مميزة' : 'Featured Products'} />
@@ -137,77 +136,6 @@ function About({ locale, page }: { locale: Locale; page:AboutPage }) {
             ))}
           </div>
           <Button href={`/${locale}/about`} variant="secondary" className="mt-6">{locale==='ar'?'تعرف علينا أكثر':'Learn more about us'}</Button>
-        </Reveal>
-      </Container>
-    </section>
-  );
-}
-
-/* ───────────────────────── Operations ───────────────────────── */
-function Operations({ locale }: { locale: Locale }) {
-  const isAr = locale === "ar";
-
-  const points: [string, string][] = [
-    [
-      isAr ? "مستودعات منظمة وجاهزية توريد" : "Organized Warehousing & Supply Readiness",
-      isAr
-        ? "مستودعاتنا مجهزة لتخزين الإطارات والبطاريات والزيوت بطرق منظمة تحافظ على سلامة وجودة المنتجات وتسهل عمليات الشحن السريع."
-        : "Our storage spaces are tailored to house tires, batteries, and lubricants systematically, preserving product quality and facilitating rapid dispatch.",
-    ],
-    [
-      isAr ? "إدارة منظمة للمخزون" : "Organized Inventory Management",
-      isAr
-        ? "نطبق أنظمة دقيقة لمراقبة المخزون تضمن توفر الفئات المطلوبة بشكل دائم وسد النقص الفوري في نقاط التوزيع المختلفة."
-        : "We employ precise inventory tracking systems to maintain stock levels, avoiding supply bottlenecks and ensuring continuous availability.",
-    ],
-  ];
-
-  return (
-    <section className="bg-page py-20 sm:py-28">
-      <Container className="grid gap-14 lg:grid-cols-[0.95fr_1.05fr] lg:items-center">
-        <Reveal direction="right">
-          <div className="steel-frame">
-            <div className="relative overflow-hidden rounded-[17px] bg-surface-alt">
-              <ParallaxImage
-                src="/images/operations/warehouse.webp"
-                alt={isAr ? "مستودعات ومخزون الوصابي" : "Al-Wosabe warehouse and inventory"}
-                containerClassName=""
-                sizes="(max-width: 1024px) 100vw, 45vw"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink-950/20 via-transparent to-transparent" />
-              <div className="absolute top-4 start-4 flex items-center gap-2 rounded-lg border border-outline bg-surface/95 px-3 py-1.5 backdrop-blur-md">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-content">
-                  {isAr ? "تخزين آمن منذ 1986" : "Secure Storage Since 1986"}
-                </span>
-              </div>
-            </div>
-          </div>
-        </Reveal>
-
-        <Reveal>
-          <SectionHeading
-            eyebrow={isAr ? "الجاهزية التشغيلية" : "Operational Strength"}
-            title={isAr ? "جاهزية تشغيلية ومستودعات منظمة" : "Organized Storage & Distribution Readiness"}
-            description={
-              isAr
-                ? "نعتمد في الوصابي للتجارة على بنية تحتية قوية لإدارة المخزون والتوريد، تضمن تلبية احتياجات التجار والعملاء في كافة الأوقات وبجاهزية كاملة."
-                : "At Al-Wosabe for Trading, we rely on a robust supply and inventory management infrastructure to serve our business partners efficiently and meet demand at all times."
-            }
-          />
-          <div className="mt-9 space-y-5">
-            {points.map(([title, body], i) => (
-              <div key={title} className="flex gap-4">
-                <span className="font-display flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-brand/20 bg-brand/10 text-base font-extrabold text-brand-text">
-                  {i + 1}
-                </span>
-                <div>
-                  <h3 className="text-base font-bold text-content">{title}</h3>
-                  <p className="mt-1.5 text-sm leading-7 text-content-muted">{body}</p>
-                </div>
-              </div>
-            ))}
-          </div>
         </Reveal>
       </Container>
     </section>
