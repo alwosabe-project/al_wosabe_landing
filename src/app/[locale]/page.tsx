@@ -1,3 +1,4 @@
+import { visibleCategories, heroCategories } from '@/lib/category-navigation';
 import { notFound } from "next/navigation";
 import { connection } from 'next/server';
 import { LandingPage } from "@/components/sections/LandingPage";
@@ -42,7 +43,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
   return (
     <BranchLocatorProvider key={query.city||""} initialCity={query.city} locale={locale} directory={directory}>
       <Header locale={locale} />
-      <LandingPage directory={directory} aboutPage={aboutPage} locale={locale} whatsappNumber={whatsappNumber} home={{ categories, brands, featured: settings.showFeaturedProducts === false ? [] : featured.data, posts: settings.showLatestPosts === false ? [] : posts.data }} />
+      <LandingPage directory={directory} aboutPage={aboutPage} locale={locale} whatsappNumber={whatsappNumber} home={{ categories: visibleCategories(categories), heroCategories: heroCategories(categories, settings.heroCategoryIds), brands, featured: settings.showFeaturedProducts === false ? [] : featured.data, posts: settings.showLatestPosts === false ? [] : posts.data }} />
       <Footer locale={locale} />
     </BranchLocatorProvider>
   );

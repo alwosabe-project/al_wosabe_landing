@@ -3,7 +3,7 @@ import type { Locale } from './locales';
 const API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4000';
 export interface Media { id: string; url: string; altAr?: string; altEn?: string }
 export interface SeoContent { publishedItemCount?: number; indexable?: boolean; ogImageUrl?: string; updatedAt?: string; alternateSlugs?: Record<string,string> }
-export interface Category extends SeoContent { id: string; name: string; slug: string; description: string; seoTitle?: string; seoDescription?: string; image?: Media | null }
+export interface Category extends SeoContent { navigationHidden?: boolean; id: string; name: string; slug: string; description: string; seoTitle?: string; seoDescription?: string; image?: Media | null }
 export interface Brand extends SeoContent { id: string; name: string; slug: string; descriptionAr?: string; descriptionEn?: string; seoTitleAr?: string; seoTitleEn?: string; seoDescriptionAr?: string; seoDescriptionEn?: string; logo?: Media | null }
 export interface ProductVariant {id:string;sku:string;manufacturerPartNumber?:string|null;options:Record<string,string|number|boolean>;specifications?:Record<string,string|number|boolean>;unit:string;image?:Media|null}
 export interface CatalogFilter {key:string;labelAr:string;labelEn:string;dataType:string;values:Array<string|number|boolean>;optionLabels?:DisplayAttribute['optionLabels'];unit?:string|null}
@@ -58,6 +58,7 @@ export interface PublicSettings {
   email?: string;
   pageSize?: number;
   showFeaturedProducts?: boolean;
+  heroCategoryIds?: string[];
   showLatestPosts?: boolean;
 }
 
@@ -67,6 +68,9 @@ export function parsePublicSettings(input: unknown): PublicSettings {
   if (!input || typeof input !== 'object' || Array.isArray(input)) return {};
   const data = input as Record<string, unknown>;
   const result: PublicSettings = {};
+  if (Array.isArray(data.heroCategoryIds) && data.heroCategoryIds.every(id => typeof id === 'string')) {
+    result.heroCategoryIds = [...new Set<string>(data.heroCategoryIds)];
+  }
   const internationalPhone = /^\+?[1-9]\d{6,14}$/;
 
   for (const key of ['whatsapp', 'phone'] as const) {

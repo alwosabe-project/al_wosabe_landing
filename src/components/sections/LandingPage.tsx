@@ -26,7 +26,7 @@ import type { Locale } from "@/lib/locales";
 import type { BlogPost, Brand, Category, Product } from "@/lib/api";
 import { cn, whatsappHref } from "@/lib/utils";
 
-export type HomeData = { categories: Category[]; brands: Brand[]; featured: Product[]; posts: BlogPost[] };
+export type HomeData = { heroCategories: Category[]; categories: Category[]; brands: Brand[]; featured: Product[]; posts: BlogPost[] };
 
 export function LandingPage({ locale, home, whatsappNumber, directory, aboutPage }: { locale: Locale; home: HomeData; whatsappNumber: string; directory:BranchDirectory; aboutPage:AboutPage }) {
   const years = new Date().getFullYear() - company.establishedYear;
@@ -34,7 +34,7 @@ export function LandingPage({ locale, home, whatsappNumber, directory, aboutPage
   return (
     <>
       <main className="overflow-x-hidden">
-        <Hero locale={locale} years={years} categories={home.categories} featured={home.featured} hero={content[locale].hero} cityCount={directory.cities.length} branchCount={directory.cities.reduce((count,city)=>count+city.branches.length,0)} />
+        <Hero locale={locale} years={years} categories={home.heroCategories} featured={[]} hero={content[locale].hero} cityCount={directory.cities.length} branchCount={directory.cities.reduce((count,city)=>count+city.branches.length,0)} />
         <Stats locale={locale} years={years} cityCount={directory.cities.length} />
         <About locale={locale} page={aboutPage} />
         <Operations locale={locale} />
