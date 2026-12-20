@@ -30,3 +30,13 @@ test('localized product metadata follows live facts with no synthetic brand',()=
   assert.equal(describe({...product,seoDescription:'Custom',shortDescription:'Short'},'en'),'Custom');
   assert.match(describe({...product,name:'New',brand:{name:'Brand'}},'en'),/New · عجلات · Brand/);
 });
+
+test('same SKU preserves separate quantities per selection, independent of key order',()=>{
+ const a={...item,variantId:red,selections:{color:'red',size:'s'}};
+ const b={...a,selections:{size:'s',color:'blue'}};
+ assert.equal(cartKey(a),cartKey({...a,selections:{size:'s',color:'red'}}));
+ const lines=parseCart(JSON.stringify([a,b]));
+ assert.equal(lines.length,2);
+ assert.deepEqual(consumeCart(lines,[a]),[b]);
+ assert.equal(cartKey({...item,selections:{}}),cartKey(item));
+});

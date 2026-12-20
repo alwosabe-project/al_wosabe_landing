@@ -42,3 +42,14 @@ test('B11 saved Google Maps links require verified geometry and do not alter nea
  for(const mapUrl of ['https://evil.test/','javascript:alert(1)','https://google.com.evil.test/maps/','https://maps.google.com:444/']) assert.equal(w.directionsHref({...branch,mapUrl}),w.directionsHref(branch));
  assert.equal(w.nearestBranch([{...city,branches:[{...branch,mapUrl:url,locationVerified:false}]}],{latitude:15,longitude:44}),null);
 });
+
+test('separate locations, preserve legacy contacts and exclude empty city groups',()=>{
+ const cities=[{key:'a',branches:[{id:'legacy'},{id:'store',locationType:'distributor'}],legacyContacts:[]},{key:'b',branches:[{id:'agent',locationType:'distributor'}],legacyContacts:[]},{key:'c',branches:[],legacyContacts:['123']}];
+ const branch=w.locationDirectory({cities,unavailable:false},'branch').cities;
+ const network=w.locationDirectory({cities,unavailable:false},'distributor').cities;
+ assert.deepEqual(branch.map(c=>c.key),['a','c']);
+ assert.deepEqual(branch[0].branches.map(b=>b.id),['legacy']);
+ assert.deepEqual(network.flatMap(c=>c.branches.map(b=>b.id)),['store','agent']);
+ assert.deepEqual(network.flatMap(c=>c.legacyContacts),[]);
+ assert.equal(cities[0].branches.length,2);
+});

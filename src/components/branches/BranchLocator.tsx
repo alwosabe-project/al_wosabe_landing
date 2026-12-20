@@ -39,7 +39,7 @@ export function BranchCard({branch,showMap=true}: {branch:PublicBranch;showMap?:
   <div className="locator-contact-list">
    {contacts.filter(c=>c.type==='phone').map(c=><a key={c.id} className="focus-ring locator-phone" href={contactHref(c.value)}>
     <span className="locator-phone-icon"><Phone size={16} aria-hidden="true"/></span>
-    <span className="locator-phone-copy"><span>{c.label||(ar?'اتصال بالفرع':'Call the branch')}</span><bdi>{c.value}</bdi></span>
+    <span className="locator-phone-copy"><span>{c.label||(ar?'اتصال':'Call')}</span><bdi>{c.value}</bdi></span>
     <ArrowUpRight size={17} className="locator-link-arrow" aria-hidden="true"/>
    </a>)}
   </div>
@@ -47,7 +47,7 @@ export function BranchCard({branch,showMap=true}: {branch:PublicBranch;showMap?:
    {whatsapp&&<a className="focus-ring locator-action" target="_blank" rel="noopener noreferrer" href={`https://wa.me/${whatsapp.replace(/\D/g,'').replace(/^00/,'')}`}><MessageCircle size={16} aria-hidden="true"/>{ar?'واتساب':'WhatsApp'}</a>}
    {branch.email&&<a className="focus-ring locator-action locator-email" href={`mailto:${branch.email}`}><Mail size={16} aria-hidden="true"/>{branch.email}</a>}
    {directions&&<a className="focus-ring locator-action" href={directions} target="_blank" rel="noopener noreferrer"><Navigation size={16} aria-hidden="true"/>{ar?'الاتجاهات':'Directions'}</a>}
-   {directions&&showMap&&<a className="focus-ring locator-action" href="#distribution" onClick={()=>selectBranch(branch.id)}><MapPin size={16} aria-hidden="true"/>{ar?'عرض على الخريطة':'Show on map'}</a>}
+   {directions&&showMap&&<a className="focus-ring locator-action" href={branch.locationType==="distributor"?"#distributor-map":"#branch-map"} onClick={()=>selectBranch(branch.id)}><MapPin size={16} aria-hidden="true"/>{ar?'عرض على الخريطة':'Show on map'}</a>}
   </div>}
   {!directions&&<p className="locator-caption">{ar?'الموقع قيد التحديث':'Location is being updated'}</p>}
  </article>
@@ -83,6 +83,7 @@ export function BranchesSection({heading}: {heading:ReactNode}) {
    </div>
    {directory.unavailable&&<div role="status" className="locator-notice">{ar?'تعذر تحميل تحديثات الفروع. أرقام التواصل التاريخية متاحة أدناه.':'Branch updates are unavailable. Historical city contact numbers remain available below.'} <button type="button" className="focus-ring font-bold text-brand-text" onClick={()=>window.location.reload()}>{ar?'إعادة المحاولة':'Retry'}</button></div>}
    {notice&&<p role="status" className="locator-notice">{notice}</p>}
+   <div id="branch-map">{directory.cities.some(c=>c.branches.length>0)&&<BranchMap/>}</div>
    <div className="locator-directory-toolbar"><span className="locator-label">{ar?'دليل المدن':'City directory'}</span><CitySelector/></div>
    {!cities.length&&<p className="locator-notice">{ar?'لا توجد مدن أو فروع ظاهرة حاليًا.':'No cities or branches are currently visible.'}</p>}
    <div className="locator-directory-grid">
@@ -98,7 +99,7 @@ export function BranchesSection({heading}: {heading:ReactNode}) {
  </section>
 }
 
-export function BranchMap(){
+export function BranchMap({distributor=false}:{distributor?:boolean}={}){
  const{locale,directory,city,branch,selectBranch}=useLocator();
  const[requested,setRequested]=useState(false);
  const[error,setError]=useState(false);
@@ -177,14 +178,14 @@ export function BranchMap(){
  const ar=locale==='ar';
  return <div className="locator-map"><div className="locator-map-canvas">
   {requested&&configuration&&!map&&!error&&points.length>0&&<p role="status" className="absolute inset-x-4 top-4 z-10 rounded-lg bg-surface p-3">{ar?'جارٍ تحميل الخريطة…':'Loading map…'}</p>}
-  <div ref={container} role="region" aria-label={ar?'خريطة الفروع':'Branch map'} className={requested&&configuration&&!error&&points.length>0?'locator-google-map':'hidden'}/>
-  {(!requested||!configuration||error||!points.length)&&<div className="locator-map-placeholder"><div className="locator-map-symbol" aria-hidden="true"><MapPin size={30}/></div><h4>{ar?'استكشف مواقع فروعنا':'Explore our branch locations'}</h4><p className="locator-map-description">{!points.length?(ar?'لم تُعتمد مواقع الفروع بعد. اختر مدينة لعرض أرقام التواصل.':'Branch locations have not been confirmed. Choose a city for contact numbers.'):!configuration||error?(ar?'الخريطة غير متاحة حاليًا. يمكنك الاتصال أو فتح الاتجاهات من بطاقة الفرع.':'The map is unavailable. You can still call or open directions from a branch card.'):(ar?'عند عرض الخريطة يتم الاتصال بخدمة Google Maps الخارجية. حساب أقرب فرع يبقى على جهازك.':'Loading the map connects to Google Maps. Nearest branch calculations stay on your device.')}</p>
+  <div ref={container} role="region" aria-label={ar?'خريطة المواقع':'Location map'} className={requested&&configuration&&!error&&points.length>0?'locator-google-map':'hidden'}/>
+  {(!requested||!configuration||error||!points.length)&&<div className="locator-map-placeholder"><div className="locator-map-symbol" aria-hidden="true"><MapPin size={30}/></div><h4>{ar?'استكشف المواقع':'Explore locations'}</h4><p className="locator-map-description">{!points.length?(ar?'لم تُعتمد الإحداثيات بعد. اختر مدينة لعرض أرقام التواصل.':distributor?'Distributor locations have not been confirmed. Choose a city for contact numbers.':'Branch locations have not been confirmed. Choose a city for contact numbers.'):!configuration||error?(ar?'الخريطة غير متاحة حاليًا. يمكنك الاتصال أو فتح الاتجاهات من بطاقة الموقع.':'The map is unavailable. You can still call or open directions from a location card.'):(ar?'عند عرض الخريطة يتم الاتصال بخدمة Google Maps الخارجية. حساب المسافة يبقى على جهازك.':'Loading the map connects to Google Maps. Distance calculations stay on your device.')}</p>
    {points.length>0&&configuration&&<button type="button" className="focus-ring locator-primary-button" onClick={error?retry:()=>setRequested(true)}>{error?(ar?'إعادة محاولة تحميل الخريطة':'Retry loading map'):(ar?'عرض الخريطة':'Show map')}</button>}
   </div>}
  </div></div>
 }
 export function DistributionSection({heading}: {heading:ReactNode}) {
- const {locale,directory,city,branch} = useLocator();
+ const {locale,directory,city,branch,notice} = useLocator();
  const selected = directory.cities.flatMap(c=>c.branches).find(b=>b.id===branch);
  const selectedCity = directory.cities.find(c=>c.key===city);
  const ar = locale==='ar';
@@ -194,32 +195,39 @@ export function DistributionSection({heading}: {heading:ReactNode}) {
     {heading}
     <div className="locator-coverage"><span className="locator-coverage-number">{directory.cities.length.toLocaleString(locale,{minimumIntegerDigits:2})}</span><div><Network size={22} aria-hidden="true"/><span>{ar?'مدن في شبكة تواصلنا':'Cities in our network'}</span></div></div>
    </div>
+   {!directory.cities.length ? <p className="locator-notice">{directory.unavailable ? (ar?'تعذر تحميل شبكة الموزعين.':'Distributor network unavailable.') : (ar?'لا توجد مواقع موزعين منشورة حالياً.':'No distributors are listed yet.')}</p> : <>
    <div className="locator-network-panel">
     <aside className="locator-network-sidebar" aria-label={ar?'مدن شبكة التوزيع':'Distribution cities'}>
-     <div className="locator-sidebar-heading"><span className="locator-label">{ar?'وجهتك الأقرب':'Your nearest destination'}</span><h3>{ar?'حضورنا في اليمن':'Our presence in Yemen'}</h3><p>{ar?'اختر المدينة لاستكشاف مواقع الفروع وطرق التواصل.':'Choose a city to explore branch locations and contact details.'}</p></div>
+     <div className="locator-sidebar-heading"><span className="locator-label">{ar?'وجهتك الأقرب':'Your nearest destination'}</span><h3>{ar?'حضورنا في اليمن':'Our presence in Yemen'}</h3><p>{ar?'اختر المدينة لاستكشاف مواقع الموزعين وطرق التواصل.':'Choose a city to explore distributor locations and contact details.'}</p></div>
      <CitySelector variant="list"/>
-     <a href="#branches" className="focus-ring locator-browse">{city?(ar?'تواصل مع فروع المدينة':'Contact city branches'):(ar?'استعرض جميع الفروع':'Explore all branches')}<ArrowUpRight size={18} aria-hidden="true"/></a>
+     <NearestBranchButton distributor/>
+     {notice&&<p role="status" className="locator-notice">{notice}</p>}
     </aside>
-    <div className="locator-map-panel">
+    <div id="distributor-map" className="locator-map-panel">
      <div className="locator-map-heading"><span><MapPin size={18} aria-hidden="true"/>{selectedCity?.name||(ar?'الجمهورية اليمنية':'Republic of Yemen')}</span><span className="locator-map-tag">{ar?'دليل المواقع':'Location guide'}</span></div>
-     <BranchMap/>
-     <div className="locator-map-footer"><span className="locator-icon"><Navigation size={20} aria-hidden="true"/></span><div><h3>{selected?(ar?'الفرع المحدد':'Selected branch'):(ar?'خطوتك الأولى تبدأ من هنا':'Your first step starts here')}</h3><p>{selected?selected.name:(ar?'اعثر على الفرع المناسب، وتواصل مع فريقنا مباشرة.':'Find the right branch and connect directly with our team.')}</p></div><a href="#branches" className="focus-ring locator-map-contact" aria-label={ar?'الفروع والتواصل':'Branches and contact'}><ArrowUpRight size={21} aria-hidden="true"/></a></div>
+     <BranchMap distributor/>
      {selected&&<div className="locator-selected-card"><BranchCard branch={selected} showMap={false}/></div>}
     </div>
    </div>
+   <div className="locator-directory-grid mt-6" id="distributor-list">
+     {(selectedCity?[selectedCity]:directory.cities).map(c=><div className="locator-city-card" key={c.id}>
+       <h3>{c.name} · {c.branches.length.toLocaleString(locale)}</h3>
+       <div className="locator-branch-list">{c.branches.map(b=><BranchCard key={b.id} branch={b}/>)}</div>
+     </div>)}
+   </div></>}
   </Container>
  </section>
 }
 
-export function NearestBranchButton(){
+export function NearestBranchButton({distributor=false}:{distributor?:boolean}={}){
  const{locale,directory,selectBranch,setNotice}=useLocator();const[busy,setBusy]=useState(false);const alive=useRef(true);const request=useRef(0);
  useEffect(()=>{alive.current=true;return()=>{alive.current=false}},[]);
  const ar=locale==='ar';
  async function locate(){const current=++request.current;setBusy(true);const result=await requestNearestBranch(directory.cities,navigator.geolocation,window.isSecureContext);if(!alive.current||current!==request.current)return;setBusy(false);
-  if(result.status==='unconfirmed')setNotice(ar?'لم تُعتمد مواقع الفروع بعد. اختر المدينة للتواصل.':'Branch locations have not been confirmed. Choose a city to contact us.');
+  if(result.status==='unconfirmed')setNotice(ar?'لم تُعتمد الإحداثيات بعد. اختر المدينة للتواصل.':'Locations have not been confirmed. Choose a city to contact us.');
   else if(result.status==='unavailable')setNotice(geolocationMessage(result.code,locale));
   else{selectBranch(result.match.branch.id);const distance=result.match.distance.toFixed(1);setNotice(ar?`حوالي ${distance} كم (مسافة مباشرة)${result.accuracy>1000?' — دقة الموقع تقريبية':''}`:`About ${distance} km (straight-line distance)${result.accuracy>1000?' — approximate location accuracy':''}`)}
-  document.getElementById('branches')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  document.getElementById(distributor?'distribution':'branches')?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
  }
- return <button type="button" disabled={busy} onClick={locate} className="focus-ring locator-nearest-button">{busy?(ar?'جارٍ تحديد الموقع…':'Finding your location…'):(ar?'تواصل مع أقرب فرع':'Contact nearest branch')}</button>
+ return <button type="button" disabled={busy} onClick={locate} className="focus-ring locator-nearest-button">{busy?(ar?'جارٍ تحديد الموقع…':'Finding your location…'):distributor?(ar?'أقرب موزع':'Nearest distributor'):(ar?'تواصل مع أقرب فرع':'Contact nearest branch')}</button>
 }

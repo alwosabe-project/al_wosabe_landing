@@ -13,7 +13,7 @@ import { ParallaxImage } from "@/components/ui/ParallaxImage";
 import { BrandMarquee } from "@/components/ui/BrandMarquee";
 import { Hero } from "@/components/sections/Hero";
 import { CatalogCard } from '@/components/catalog/CatalogCard';
-import {DistributionSection,BranchesSection,NearestBranchButton} from "@/components/branches/BranchLocator";
+import {BranchLocatorProvider,DistributionSection,BranchesSection,NearestBranchButton} from "@/components/branches/BranchLocator";
 import { categoryCatalogHref, type BranchDirectory } from "@/lib/website";
 import type {AboutPage} from "@/lib/website-data";
 import {
@@ -28,7 +28,7 @@ import { cn, whatsappHref } from "@/lib/utils";
 
 export type HomeData = { heroCategories: Category[]; categories: Category[]; brands: Brand[]; featured: Product[]; posts: BlogPost[] };
 
-export function LandingPage({ locale, home, whatsappNumber, directory, aboutPage }: { locale: Locale; home: HomeData; whatsappNumber: string; directory:BranchDirectory; aboutPage:AboutPage }) {
+export function LandingPage({ locale, home, whatsappNumber, distributorCity, distributors, directory, aboutPage }: { locale: Locale; home: HomeData; whatsappNumber: string; directory:BranchDirectory; distributorCity?:string; distributors:BranchDirectory; aboutPage:AboutPage }) {
   const years = new Date().getFullYear() - company.establishedYear;
 
   return (
@@ -44,7 +44,9 @@ export function LandingPage({ locale, home, whatsappNumber, directory, aboutPage
         </Container></section>}
         <Brands locale={locale} brands={home.brands} />
         <LatestPosts locale={locale} posts={home.posts} />
-        <DistributionSection heading={<SectionHeading {...content[locale].distribution} />} />
+        <BranchLocatorProvider key={distributorCity} initialCity={distributorCity} locale={locale} directory={distributors}>
+          <DistributionSection heading={<SectionHeading {...content[locale].distribution} />} />
+        </BranchLocatorProvider>
         <Fleet locale={locale} />
         <BranchesSection heading={<SectionHeading {...content[locale].branches} />} />
         <Values locale={locale} page={aboutPage} />

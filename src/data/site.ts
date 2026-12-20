@@ -118,10 +118,10 @@ export const content = {
         "نعمل مع مجموعة متنوعة من العلامات التجارية التي تخدم قطاعات الإطارات، البطاريات، الزيوت، قطع الغيار والمنتجات المكملة، بما يساعدنا على تلبية احتياجات شرائح مختلفة من السوق.",
     },
     distribution: {
-      eyebrow: "شبكة التوزيع",
-      title: "شبكة توزيع تغطي مدناً رئيسية في اليمن",
+      eyebrow: "شبكة الموزعين",
+      title: "اعثر على موزع في مدينتك",
       description:
-        "بفضل فروعنا في المدن الرئيسية وأسطول التوزيع الخاص بنا، نعمل على إيصال المنتجات بكفاءة إلى العملاء والشركاء في مختلف المناطق.",
+        "اختر مدينتك للاطلاع على عناوين الموزعين وأرقام التواصل والاتجاهات.",
       mapNote: "الخريطة خطية مبسطة لعرض شبكة الانتشار وليست مرجعاً جغرافياً دقيقاً.",
     },
     fleet: {
@@ -219,10 +219,10 @@ export const content = {
         "We work with a diverse portfolio of brands serving tires, batteries, lubricants, spare parts, and related product categories, helping us meet different market needs.",
     },
     distribution: {
-      eyebrow: "Distribution Network",
-      title: "A distribution network across major Yemeni cities",
+      eyebrow: "Distributor Network",
+      title: "Find a distributor in your city",
       description:
-        "Through our branches in key cities and our dedicated distribution fleet, we deliver products efficiently to customers and partners across multiple regions.",
+        "Choose a city to see distributor addresses, contact details and directions.",
       mapNote: "This line-art map is simplified for network storytelling, not precise geographic reference.",
     },
     fleet: {
