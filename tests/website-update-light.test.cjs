@@ -3,6 +3,15 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),path=require('node:path'),Module=require('node:module'),ts=require('typescript');
 function load(relative,overrides={}){const file=path.resolve(__dirname,'..',relative),mod=new Module(file,module);mod.paths=Module._nodeModulePaths(path.dirname(file));const original=mod.require.bind(mod);mod.require=(name)=>Object.hasOwn(overrides,name)?overrides[name]:original(name);mod._compile(ts.transpileModule(fs.readFileSync(file,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,jsx:ts.JsxEmit.ReactJSX}}).outputText,file);return mod.exports}
 const w=load('src/lib/website.ts');
+test('Home category links open the localized catalog with the chosen filter on page one',()=>{
+  for (const locale of ['ar','en']) {
+    const slug='زيوت & فلاتر';
+    const url=new URL(w.categoryCatalogHref(locale,slug),'https://example.invalid');
+    assert.equal(url.pathname,`/${locale}/products`);
+    assert.equal(url.searchParams.get('category'),slug);
+    assert.equal(url.searchParams.get('page'),'1');
+  }
+});
 test('N01 defaults retain exact order and hide tenders independently in both menus',()=>{assert.equal(w.defaultNavigation.items.length,8);assert.deepEqual(w.defaultNavigation.items.map(i=>i.sortOrder),[1,2,3,4,5,6,7,8]);const tenders=w.defaultNavigation.items.at(-1);assert.equal(tenders.visibleInHeader,false);assert.equal(tenders.visibleInFooter,false)});
 test('N02 normalization preserves saved reorder/visibility and rejects duplicates/unknown/all hidden',()=>{const data=structuredClone(w.defaultNavigation);data.items[0].sortOrder=8;data.items[7].sortOrder=1;data.items[1].visibleInHeader=false;assert.equal(w.parseNavigation(data).items[0].key,'completed-tenders');assert.equal(w.parseNavigation(data).items.find(i=>i.key==='about').visibleInHeader,false);const duplicate=structuredClone(data);duplicate.items[0].key='about';assert.equal(w.parseNavigation(duplicate),null);const unknown=structuredClone(data);unknown.items[0].key='external';assert.equal(w.parseNavigation(unknown),null);data.items.forEach(i=>i.visibleInHeader=false);assert.equal(w.parseNavigation(data),null)});
 test('N03 locale links and bounded active paths work across pages and anchors',()=>{assert.equal(w.navigationHref('branches','en'),'/en#branches');assert.equal(w.navigationHref('catalog','ar'),'/ar/products');assert.equal(w.navigationActive('blog','ar','/ar/blogger','home'),false);assert.equal(w.navigationActive('brands','en','/en/brands/acme','home'),true);assert.equal(w.navigationActive('catalog','ar','/ar/categories/oils','home'),true);assert.equal(w.navigationActive('branches','ar','/ar','branches'),true);assert.equal(w.cityHref('ar','sanaa'),'/ar?city=sanaa#branches')});

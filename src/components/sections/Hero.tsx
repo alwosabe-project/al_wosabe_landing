@@ -13,7 +13,15 @@ export function Hero({ locale, years, categories, featured, hero, branchCount, c
   const source = featured.length ? featured : categories;
   const showcaseProducts = source.length ? source.map((item) => {
     const isProduct = "shortDescription" in item;
-    return { title: item.name, description: isProduct ? item.shortDescription : item.description, image: (isProduct ? item.mainImage?.url : item.image?.url) || "/images/hero/hero-warehouse.webp", icon: Package, category: isProduct ? item.primaryCategory?.name || (isAr ? "منتج" : "Product") : (isAr ? "فئة" : "Category") };
+    const category = isProduct ? item.primaryCategory : item;
+    return {
+      title: item.name,
+      description: isProduct ? item.shortDescription : item.description,
+      image: (isProduct ? item.mainImage?.url : item.image?.url) || "/images/hero/hero-warehouse.webp",
+      icon: Package,
+      category: category?.name || (isAr ? "منتج" : "Product"),
+      categorySlug: category?.slug,
+    };
   }) : [{ title: isAr ? "حلول المركبات" : "Vehicle solutions", description: hero.description, image: "/images/hero/hero-warehouse.webp", icon: Package, category: isAr ? "الوصابي" : "Al-Wosabe" }];
   const { active, setActive, setPaused, ref } = useShowcaseCycle(showcaseProducts.length);
   const activeTitle = showcaseProducts[active].title;

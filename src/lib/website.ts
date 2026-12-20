@@ -30,3 +30,6 @@ export function geolocationMessage(code:number|undefined,locale:Locale){return l
 export type NearestResult={status:'unconfirmed'}|{status:'unavailable';code?:number}|{status:'found';match:NonNullable<ReturnType<typeof nearestBranch>>;accuracy:number};
 /** Visitor coordinates are used only in this call and never returned, persisted or sent. */
 export function requestNearestBranch(cities:PublicCity[],geolocation:Pick<Geolocation,'getCurrentPosition'>|undefined,secure:boolean):Promise<NearestResult>{if(!locatedBranches(cities).length)return Promise.resolve({status:'unconfirmed'});if(!secure||!geolocation)return Promise.resolve({status:'unavailable'});return new Promise(resolve=>{try{geolocation.getCurrentPosition(position=>{const{latitude,longitude,accuracy}=position.coords;if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||Math.abs(latitude)>90||Math.abs(longitude)>180){resolve({status:'unavailable'});return}const match=nearestBranch(cities,{latitude,longitude});resolve(match?{status:'found',match,accuracy}:{status:'unconfirmed'})},error=>resolve({status:'unavailable',code:error.code}),{timeout:10000,maximumAge:60000,enableHighAccuracy:false})}catch{resolve({status:'unavailable'})}})}
+export function categoryCatalogHref(locale: Locale, category: string) {
+  return catalogListingHref(navigationHref('catalog', locale), { category }, 1);
+}

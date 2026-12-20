@@ -14,7 +14,7 @@ import { BrandMarquee } from "@/components/ui/BrandMarquee";
 import { Hero } from "@/components/sections/Hero";
 import { CatalogCard } from '@/components/catalog/CatalogCard';
 import {DistributionSection,BranchesSection,NearestBranchButton} from "@/components/branches/BranchLocator";
-import type {BranchDirectory} from "@/lib/website";
+import { categoryCatalogHref, type BranchDirectory } from "@/lib/website";
 import type {AboutPage} from "@/lib/website-data";
 import {
   company,
@@ -231,7 +231,7 @@ function Products({ locale, categories }: { locale: Locale; categories: Category
                 image={item.image?.url || "/images/hero/hero-warehouse.webp"}
                 icon={Package}
                 category={locale === "ar" ? "فئة منتجات" : "Product category"}
-                href={`/${locale}/categories/${item.slug}`}
+                href={categoryCatalogHref(locale, item.slug)}
               />
             </Reveal>
           ))}

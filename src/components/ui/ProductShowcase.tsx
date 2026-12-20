@@ -1,13 +1,15 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import { categoryCatalogHref } from "@/lib/website";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Tag, Truck, type LucideIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Locale } from "@/lib/locales";
 import { useMotionActivity } from "@/components/ui/useMotionActivity";
 
-type ShowcaseProduct = { title: string; description: string; image: string; icon: LucideIcon; category: string };
+type ShowcaseProduct = { title: string; description: string; image: string; icon: LucideIcon; category: string; categorySlug?: string };
 
 // The observer belongs to the showcase, so an off-screen mobile image never cycles.
 export function useShowcaseCycle(length: number, intervalMs = 3800) {
@@ -71,7 +73,10 @@ export function ProductShowcase({ products, locale, active, onSelect, onPauseCha
           </div>
           <Chip className="end-[2%] top-[6%]"><Icon size={14} aria-hidden="true" className="text-brand-text" />{current.title}</Chip>
           <Chip className="bottom-[12%] start-0"><Truck size={14} aria-hidden="true" className="text-brand-text" />{isAr ? "توزيع وطني" : "Nationwide"}</Chip>
-          <Chip className="bottom-[2%] end-[20%]"><Tag size={14} aria-hidden="true" className="text-brand-text" />{current.category}</Chip>
+          <Chip className="bottom-[2%] end-[20%]" href={current.categorySlug ? categoryCatalogHref(locale, current.categorySlug) : undefined}>
+            <Tag size={14} aria-hidden="true" className="text-brand-text" />
+            {current.category}
+          </Chip>
         </div>
         <div role="group" aria-label={isAr ? "فئات المنتجات" : "Product categories"} className="flex w-full gap-2 overflow-x-auto pb-1 lg:w-44 lg:flex-col lg:overflow-visible lg:pb-0">
           {products.map((product, index) => {
@@ -91,6 +96,9 @@ export function ProductShowcase({ products, locale, active, onSelect, onPauseCha
     </div>
   );
 }
-function Chip({ children, className }: { children: React.ReactNode; className: string }) {
-  return <div className={cn("showcase-chip absolute z-20", className)}><div className="flex items-center gap-2 rounded-xl border border-outline bg-surface/95 px-3 py-2 text-[11px] font-bold text-content shadow-[var(--shadow-elev-2)] backdrop-blur-md">{children}</div></div>;
+function Chip({ children, className, href }: { children: React.ReactNode; className: string; href?: string }) {
+  const styles = "flex items-center gap-2 rounded-xl border border-outline bg-surface/95 px-3 py-2 text-[11px] font-bold text-content shadow-[var(--shadow-elev-2)] backdrop-blur-md";
+  return <div className={cn("showcase-chip absolute z-20", className)}>
+    {href ? <Link href={href} className={cn(styles, "focus-ring hover:underline")}>{children}</Link> : <div className={styles}>{children}</div>}
+  </div>;
 }
